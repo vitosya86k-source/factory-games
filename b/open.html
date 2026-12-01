@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новый заказ – контрольный забег</title>
+<style>
+:root{--navy:#0B2545;--blue:#0091C2;--bg:#F2F5F9;--line:#D6DCE4;--grey:#5D6B7E;--teal:#1F9D8B;--red:#B5524B;--ice:#DCEAF3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--navy)}
+.top{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.top .kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#5FC3E4;font-weight:600}
+.top h1{margin:2px 0 0;font-size:clamp(22px,3vw,30px)}
+.tm{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tm .d{font-size:clamp(34px,5vw,52px);font-weight:800;font-variant-numeric:tabular-nums}
+.tm .d.end{color:#ff9f97}
+.tm button{font:inherit;font-size:16px;padding:8px 14px;border-radius:8px;border:1px solid #5FC3E4;background:transparent;color:#fff;cursor:pointer}
+.wrap{max-width:1500px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h2{margin:0 0 10px;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+table{width:100%;border-collapse:collapse;font-size:clamp(15px,1.4vw,19px)}
+th{background:var(--ice);text-align:center;vertical-align:middle;padding:8px 6px;font-size:clamp(13px,1.1vw,15px)}
+td{border-top:1px solid var(--line);padding:7px 6px;text-align:center}
+td:first-child{text-align:left}
+tr.g td{background:#f6f8fb;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);font-weight:700;text-align:left}
+ul{margin:0;padding-left:20px;font-size:clamp(16px,1.4vw,19px);line-height:1.55}
+.rule{background:#F8EEED;border-left:5px solid var(--red)}
+.task{background:var(--navy);color:#fff}
+.task h2{color:#5FC3E4}
+.task p{margin:0 0 8px;font-size:clamp(16px,1.4vw,19px);line-height:1.45}
+.side{display:grid;gap:16px;align-content:start}
+</style>
+</head>
+<body>
+<div class="top"><div><div class="kick">Новый заказ · все данные открыты</div><h1>Контрольный забег</h1></div>
+  <div class="tm"><span class="d" id="d">05:00</span><button id="go">Старт</button><button id="rs">Сброс</button></div></div>
+<div class="wrap">
+  <div class="card"><h2>Все варианты</h2><table id="t"></table></div>
+  <div class="side">
+    <div class="card"><h2>Условия заказа</h2><ul><li>Выпуск не меньше 30 т/сут</li><li>Вывоз не меньше 30 т/сут</li><li>Запас людей не меньше 0: людей дает график минус людей нужно линии и отгрузке</li><li>Переработки не больше 85 ч в неделю (сумма трех)</li><li>Затраты не больше 330 тыс. ₽ (сумма трех)</li><li>Подготовка не больше 6 дней (самая долгая из трех)</li></ul></div>
+    <div class="card rule"><h2>Правила</h2><ul><li>С2 нельзя с О4: резерв и ночная отгрузка – одни и те же люди</li><li>О2 с Л2 работает, только если запас людей не меньше 1</li></ul></div>
+    <div class="card task"><h2>Задание · 5 минут</h2><p>Выберите одну линию, один график смен и одну отгрузку так, чтобы выполнить все условия.</p><p>Говорить можно всем со всеми.</p></div>
+  </div>
+</div>
+<script>
+var R=[['Линия',[['Л1','Линия 1, текущая оснастка',25,'4',40,80,4],['Л2','Линия 2 после модернизации',35,'6',30,120,5],['Л3','Линия 3, старая',20,'3',50,60,3],['Л4','Линии 1 и 3 в паре',40,'5',25,150,7]]],
+ ['График смен',[['С1','Две смены, пятидневка','–','дает 8',30,90,4],['С2','Две смены и резерв','–','дает 11',20,140,6],['С3','Три смены, круглосуточно','–','дает 12',40,100,8],['С4','Две смены и суббота','–','дает 9',25,110,5]]],
+ ['Отгрузка',[['О1','Свои машины',25,'2',20,50,3],['О2','Свои и одна наемная',35,'3',30,70,4],['О3','Перевозчик по договору',45,'4',25,90,5],['О4','Ночная отгрузка',35,'2',35,60,6]]]];
+var h='<thead><tr><th>Вариант</th><th>Выпуск / вывоз, т/сут</th><th>Людей нужно (у С – дает)</th><th>Переработки, ч/нед</th><th>Затраты, тыс. ₽</th><th>Подготовка, дней</th></tr></thead><tbody>';
+R.forEach(function(g){h+='<tr class="g"><td colspan="6">'+g[0]+'</td></tr>';g[1].forEach(function(r){h+='<tr><td><b>'+r[0]+'</b> '+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td></tr>';});});
+document.getElementById('t').innerHTML=h+'</tbody>';
+var left=300,run=false,last=0;var d=document.getElementById('d');
+function f(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function loop(t){if(run){if(last)left-=(t-last)/1000;last=t;if(left<=0){left=0;run=false;d.classList.add('end');}d.textContent=f(left);}requestAnimationFrame(loop);}requestAnimationFrame(loop);
+document.getElementById('go').onclick=function(){run=!run;last=0;this.textContent=run?'Пауза':'Старт';};
+document.getElementById('rs').onclick=function(){run=false;left=300;d.textContent='05:00';d.classList.remove('end');document.getElementById('go').textContent='Старт';};
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новый заказ – пульт</title>
+<style>
+:root{--navy:#0B2545;--blue:#0091C2;--bg:#F2F5F9;--line:#D6DCE4;--grey:#5D6B7E;--teal:#1F9D8B;--red:#B5524B;--sky:#5FC3E4;--green:#2E8B57;--violet:#6B5B95}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B2545;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--navy);overflow:hidden}
+#vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1600px;height:900px;background:var(--bg);position:relative;transform-origin:center;flex:none;overflow:hidden}
+.top{height:76px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 28px;gap:24px}
+.top .kick{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:600}
+.top h1{font-size:28px;margin:2px 0 0}
+.rnd{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:18px}
+.rnd .big{font-size:30px;font-weight:800;background:var(--blue);border-radius:8px;padding:4px 16px}
+.main{position:absolute;top:76px;left:0;right:0;bottom:0;padding:16px 20px;display:grid;grid-template-columns:330px 1fr;gap:16px}
+body.r3 .main{grid-template-columns:1fr}
+body.r3 .ladder{display:none}
+/* лестница */
+.ladder{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ladder .t{align-self:flex-start;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);font-weight:700;margin-bottom:4px}
+.lv{width:100%;border-radius:8px;color:#fff;text-align:center;padding:10px 8px;font-size:18px;font-weight:700}
+.lv small{display:block;font-weight:400;font-size:14px;opacity:.85;margin-top:2px}
+.lv.d{background:var(--navy)}
+.lv.c{background:var(--blue)}
+.lv.s{background:#e7edf4;color:var(--navy);border:1px dashed #9aa7b8}
+.arr{font-size:22px;color:var(--grey);line-height:1}
+.peer{width:100%;font-size:14px;text-align:center;color:var(--violet);font-weight:600;border:2px dashed var(--violet);border-radius:8px;padding:4px;display:none}
+body.r2 .peer{display:block}
+.lnote{margin-top:auto;font-size:15px;color:var(--red);text-align:center;font-weight:600}
+/* пульт */
+.pults{display:grid;grid-template-columns:1fr;gap:14px;min-height:0}
+body.r3 .pults{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pult,.ind,.col,.tile{min-width:0}
+body.r3 .inds{gap:5px}
+body.r3 .cols{gap:6px}
+body.r3 .tile{flex-wrap:wrap;gap:4px 8px}
+body.r3 .tile .nums{margin-left:0;width:100%;text-align:left}
+body.r3 .ind .why{font-size:11.5px}
+body.r3 .ind .st{font-size:12px}
+.pult{background:#0d1b2e;border-radius:12px;padding:14px 16px;color:#fff;position:relative;display:flex;flex-direction:column;min-height:0}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ph .pt{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:700}
+.ph .grp{margin-left:auto;font-size:16px;color:#c9d6e6}
+.ph select{font:inherit;font-size:15px;background:#1b2f4a;color:#fff;border:1px solid #2f4a6d;border-radius:6px;padding:3px 6px}
+.inds{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ind{background:#1b2f4a;border:2px solid #2f4a6d;border-radius:9px;padding:9px 8px;text-align:center;transition:background .5s,border-color .5s,transform .5s;min-height:122px;display:flex;flex-direction:column;justify-content:space-between}
+.ind .n{font-size:17px;font-weight:700}
+.ind .norm{font-size:15px;color:#a9bbd0;margin-top:2px;overflow-wrap:anywhere}
+.ind .val{font-size:30px;font-weight:800;margin-top:4px;min-height:36px}
+.ind .st{font-size:14px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;min-height:18px}
+.ind .why{font-size:13px;color:#e6eef7;margin-top:4px;display:none;line-height:1.3}
+body.why .ind .why{display:block}
+.ind.ok{background:var(--green);border-color:#59c08a;transform:scale(1.03);box-shadow:0 0 18px rgba(46,139,87,.6)}
+.ind.bad{background:var(--red);border-color:#e08a83;transform:scale(1.03);box-shadow:0 0 18px rgba(181,82,75,.6)}
+body.r3 .ind{min-height:132px;padding:7px 4px}
+body.r3 .ind .n{font-size:15px}
+body.r3 .ind .val{font-size:26px}
+body.r3 .ind .norm{font-size:13px}
+.rules{min-height:0;margin:8px 0 0;display:flex;flex-direction:column;gap:6px}
+.rule{background:var(--red);border-radius:8px;padding:8px 12px;font-size:18px;font-weight:700;animation:pop .5s}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;flex:1;min-height:0}
+.col .ch{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#a9bbd0;font-weight:700;margin-bottom:6px}
+.tile{display:flex;gap:10px;align-items:center;background:#1b2f4a;border:2px solid #2f4a6d;border-radius:8px;padding:8px 10px;margin-bottom:7px;cursor:pointer;user-select:none;transition:all .25s;min-height:52px;position:relative}
+.tile b{font-size:20px;min-width:34px}
+.tile span{font-size:16px;line-height:1.2}
+.tile.sel{background:var(--sky);border-color:#fff;color:var(--navy)}
+.tile.lock{opacity:.35;cursor:not-allowed}
+.tile.lock:after{content:"Занято другой группой";position:absolute;right:8px;bottom:3px;font-size:11px;color:#ffb3ad}
+.tile .nums{display:none;margin-left:auto;font-size:12px;color:#a9bbd0;text-align:right;line-height:1.25;white-space:nowrap}
+body.why .tile .nums{display:block}
+.tile.sel .nums{color:#0B2545}
+body.r3 .tile b{font-size:17px;min-width:28px}
+body.r3 .tile span{font-size:14px}
+body.r3 .tile{min-height:46px;padding:6px 8px}
+.verdict{margin-top:6px;border-radius:8px;padding:9px 12px;font-size:21px;font-weight:800;text-align:center;opacity:0;transition:opacity .5s}
+.verdict.on{opacity:1}
+.verdict.ok{background:var(--green)}
+.verdict.bad{background:var(--red)}
+.budget{display:none;position:absolute;left:20px;right:20px;bottom:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:21px;font-weight:700;align-items:center;gap:16px}
+body.r3 .budget{display:flex}
+body.r3 .pults{margin-bottom:62px}
+.budget .bar{flex:1;height:22px;background:#e7edf4;border-radius:11px;position:relative;overflow:hidden}
+.budget .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--teal);transition:width .6s}
+.budget.over .bar i{background:var(--red)}
+/* ведущий */
+#host{position:fixed;left:10px;bottom:10px;width:380px;max-height:calc(100% - 20px);overflow:auto;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:12px;font-size:14px;z-index:20;display:none}
+#host.on{display:block}
+#host h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between}
+#host .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+#host button{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+#host button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+#host button.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+#host button.warn{border-color:var(--red);color:var(--red)}
+#hist{font-size:13px;max-height:160px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+#hist div{padding:2px 0;border-bottom:1px dotted #e2e7ee}
+.note{color:var(--grey);font-size:12px}
+body.print #host{display:none!important}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+  <div class="top">
+    <div><div class="kick">Корпорация · пульт заказа</div><h1>Новый заказ</h1></div>
+    <div class="rnd"><span id="rdesc">Строгая иерархия</span><span class="big" id="rnum">Раунд 1</span></div>
+  </div>
+  <div class="main">
+    <div class="ladder">
+      <div class="t">Кто с кем говорит</div>
+      <div class="lv d">Директор<small>знает условия заказа</small></div>
+      <div class="arr">↕</div>
+      <div class="lv c">Начальник производства</div>
+      <div class="lv c">Начальник смен</div>
+      <div class="lv c">Начальник логистики</div>
+      <div class="peer">Начальники могут писать друг другу</div>
+      <div class="arr">↕</div>
+      <div class="lv s">Специалисты, по 2–3 у начальника<small>знают данные вариантов</small></div>
+      <div class="lnote">Только с соседним уровнем.<br>Начальники между собой молчат</div>
+    </div>
+    <div class="pults" id="pults"></div>
+  </div>
+  <div class="budget" id="budget"><span>Общий бюджет двух заказов</span><div class="bar"><i id="bb"></i></div><span id="bt">0 из 650 тыс. ₽</span></div>
+</div></div>
+
+<div id="host">
+  <h3>Панель ведущего <span style="color:#5D6B7E">H – скрыть</span></h3>
+  <div class="row" id="rsw"><span>Раунд:</span><button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button></div>
+  <div class="row"><button class="pri" id="bCheck">Проверить заказ</button><button id="bWhy">Почему</button><button id="bClear">Сбросить выбор</button></div>
+  <div class="row" id="r3opt" style="display:none"><label><input type="checkbox" id="p7"> Малый заказ: подготовка до 7 дней (директора обменялись условиями)</label></div>
+  <div class="row"><button class="warn" id="bAns">Показать ответ</button><span class="note">только для ведущего</span></div>
+  <div class="note">Выбор директора группы: по плитке в каждой колонке. Клавиши: Enter – проверить, W – почему, 1/2/3 – раунд, H – панель.</div>
+  <div style="margin-top:8px;font-weight:700">История проверок</div>
+  <div id="hist"></div>
+  <div class="row" style="margin-top:6px"><button id="bHclr">Очистить историю</button></div>
+</div>
+
+<script>
+/*ENGINE-START*/
+var DATA={
+ L:{L1:{t:'Линия 1, текущая оснастка',v:25,p:4,ot:40,c:80,d:4},L2:{t:'Линия 2 после модернизации',v:35,p:6,ot:30,c:120,d:5},L3:{t:'Линия 3, старая',v:20,p:3,ot:50,c:60,d:3},L4:{t:'Линии 1 и 3 в паре',v:40,p:5,ot:25,c:150,d:7}},
+ C:{C1:{t:'Две смены, пятидневка',g:8,ot:30,c:90,d:4},C2:{t:'Две смены и резерв',g:11,ot:20,c:140,d:6},C3:{t:'Три смены, круглосуточно',g:12,ot:40,c:100,d:8},C4:{t:'Две смены и суббота',g:9,ot:25,c:110,d:5}},
+ O:{O1:{t:'Свои машины',v:25,p:2,ot:20,c:50,d:3},O2:{t:'Свои и одна наемная',v:35,p:3,ot:30,c:70,d:4},O3:{t:'Перевозчик по договору',v:45,p:4,ot:25,c:90,d:5},O4:{t:'Ночная отгрузка',v:35,p:2,ot:35,c:60,d:6}}
+};
+var NORMS={
+ 1:{out:30,haul:30,staff:0,ot:85,cost:330,prep:6},
+ 2:{out:30,haul:45,staff:0,ot:85,cost:360,prep:6},
+ small:{out:25,haul:25,staff:0,ot:85,cost:300,prep:6}
+};
+var TOTAL3=650;
+function ru(k){return k.replace('L','Л').replace('C','С').replace('O','О');}
+function evaluate(l,c,o,n){var a=DATA.L[l],b=DATA.C[c],d=DATA.O[o];
+  var v={out:a.v,haul:d.v,staff:b.g-(a.p+d.p),ot:a.ot+b.ot+d.ot,cost:a.c+b.c+d.c,prep:Math.max(a.d,b.d,d.d)};
+  var ok={out:v.out>=n.out,haul:v.haul>=n.haul,staff:v.staff>=n.staff,ot:v.ot<=n.ot,cost:v.cost<=n.cost,prep:v.prep<=n.prep};
+  var rules=[];
+  if(c==='C2'&&o==='O4')rules.push('Правило: С2 нельзя с О4 – резерв и ночная отгрузка это одни и те же люди');
+  if(o==='O2'&&l==='L2'&&v.staff<1)rules.push('Правило: О2 с Л2 работает, только если запас людей не меньше 1');
+  var bad=Object.keys(ok).filter(function(k){return !ok[k];}).length+rules.length;
+  var why={out:'выпуск '+ru(l)+' = '+a.v,haul:'вывоз '+ru(o)+' = '+d.v,staff:ru(c)+' дает '+b.g+' − ('+ru(l)+' '+a.p+' + '+ru(o)+' '+d.p+') = '+v.staff,
+    ot:a.ot+' + '+b.ot+' + '+d.ot+' = '+v.ot,cost:a.c+' + '+b.c+' + '+d.c+' = '+v.cost,prep:'max('+a.d+', '+b.d+', '+d.d+') = '+v.prep};
+  return {v:v,ok:ok,rules:rules,bad:bad,pass:bad===0,why:why};}
+/*ENGINE-END*/
+
+var IND=[['out','Выпуск','≥ ','т/сут'],['haul','Вывоз','≥ ','т/сут'],['staff','Людей хватает','запас ≥ ',''],['ot','Переработки','≤ ','ч/нед'],['cost','Затраты','≤ ','тыс. ₽'],['prep','Подготовка','≤ ','дн.']];
+var params=new URLSearchParams(location.search);var PRINT=params.get('print')==='1';
+var round=+(params.get('round')||1);if([1,2,3].indexOf(round)<0)round=1;
+var picks=[{L:null,C:null,O:null},{L:null,C:null,O:null}];var checked=[false,false];var groups=[1,2];
+var hist=[];try{hist=JSON.parse(localStorage.getItem('nz-hist')||'[]');}catch(e){}
+
+function normFor(i){if(round<3)return NORMS[round];if(i===0)return NORMS[2];
+  var n=Object.assign({},NORMS.small);n.prep=document.getElementById('p7').checked?7:6;
+  var big=picks[0];if(big.L&&big.C&&big.O){n.cost=TOTAL3-evaluate(big.L,big.C,big.O,NORMS[2]).v.cost;}else n.cost=TOTAL3-350;return n;}
+function build(){var box=document.getElementById('pults');box.innerHTML='';var n=round===3?2:1;
+  for(var i=0;i<n;i++){var p=document.createElement('div');p.className='pult';p.id='p'+i;
+    var title=round===3?(i===0?'Большой заказ':'Малый заказ'):'Пульт заказа';
+    var h='<div class="ph"><span class="pt">'+title+'</span><span class="grp">Группа <select data-g="'+i+'"><option>1</option><option>2</option><option>3</option><option>4</option></select></span></div><div class="inds">';
+    IND.forEach(function(x){h+='<div class="ind" data-k="'+x[0]+'"><div><div class="n">'+x[1]+'</div><div class="norm"></div></div><div class="val"></div><div class="st"></div><div class="why"></div></div>';});
+    h+='</div><div class="rules"></div><div class="verdict"></div><div class="cols">';
+    [['L','Линия'],['C','График смен'],['O','Отгрузка']].forEach(function(cl){h+='<div class="col"><div class="ch">'+cl[1]+'</div>';
+      Object.keys(DATA[cl[0]]).forEach(function(k){var d=DATA[cl[0]][k];var nums=cl[0]==='C'?('дает '+d.g+' чел · '+d.ot+' ч · '+d.c+' · '+d.d+' дн'):((cl[0]==='L'?'выпуск ':'вывоз ')+d.v+' · '+d.p+' чел<br>'+d.ot+' ч · '+d.c+' · '+d.d+' дн');
+        h+='<div class="tile" data-p="'+i+'" data-t="'+cl[0]+'" data-k="'+k+'"><b>'+ru(k)+'</b><span>'+d.t+'</span><div class="nums">'+nums+'</div></div>';});h+='</div>';});
+    h+='</div>';p.innerHTML=h;box.appendChild(p);
+    p.querySelector('select').value=groups[i];p.querySelector('select').onchange=function(e){groups[+e.target.dataset.g]=+e.target.value;};}
+  box.querySelectorAll('.tile').forEach(function(t){t.onclick=function(){if(t.classList.contains('lock'))return;var i=+t.dataset.p;var ty=t.dataset.t;
+    picks[i][ty]=picks[i][ty]===t.dataset.k?null:t.dataset.k;checked[i]=false;if(round===3)checked=[false,false];render();};});
+  document.body.classList.toggle('r2',round===2);document.body.classList.toggle('r3',round===3);
+  document.getElementById('rnum').textContent='Раунд '+round;
+  document.getElementById('rdesc').textContent={1:'Строгая иерархия',2:'Новые люди, сеть меняет условия',3:'Два заказа, Л2 и С2 одни на завод'}[round];
+  document.querySelectorAll('#rsw button').forEach(function(b){b.classList.toggle('cur',+b.dataset.r===round);});
+  document.getElementById('r3opt').style.display=round===3?'flex':'none';
+  render();}
+function render(){var n=round===3?2:1;
+  for(var i=0;i<n;i++){var p=document.getElementById('p'+i);var nm=normFor(i);var pk=picks[i];
+    IND.forEach(function(x){var el=p.querySelector('.ind[data-k="'+x[0]+'"]');var nv=nm[x[0]];
+      el.querySelector('.norm').textContent=x[2]+(x[0]==='cost'&&round===3&&i===1?nv+' (650 − большой)':nv)+(x[3]?' '+x[3]:'');
+      if(!checked[i]){el.className='ind';el.querySelector('.val').textContent='–';el.querySelector('.st').textContent='';el.querySelector('.why').textContent='';}});
+    if(!checked[i]){p.querySelector('.rules').innerHTML='';var vd=p.querySelector('.verdict');vd.className='verdict';vd.textContent='';}
+    p.querySelectorAll('.tile').forEach(function(t){t.classList.toggle('sel',pk[t.dataset.t]===t.dataset.k);
+      var other=round===3?picks[1-i]:null;var lock=false;if(other&&((t.dataset.k==='L2'&&other.L==='L2')||(t.dataset.k==='C2'&&other.C==='C2')))lock=true;t.classList.toggle('lock',lock);});}
+  if(round===3){var tot=0;[0,1].forEach(function(i){var k=picks[i];if(k.L&&k.C&&k.O)tot+=evaluate(k.L,k.C,k.O,normFor(i)).v.cost;});
+    document.getElementById('bt').textContent=tot+' из '+TOTAL3+' тыс. ₽';document.getElementById('bb').style.width=Math.min(100,tot/TOTAL3*100)+'%';
+    document.getElementById('budget').classList.toggle('over',tot>TOTAL3);}}
+var timers=[];
+function check(animate){timers.forEach(clearTimeout);timers=[];var n=round===3?2:1;var any=false;
+  for(var i=0;i<n;i++){(function(i){var pk=picks[i];if(!(pk.L&&pk.C&&pk.O))return;any=true;var p=document.getElementById('p'+i);var r=evaluate(pk.L,pk.C,pk.O,normFor(i));checked[i]=true;
+    IND.forEach(function(x){var el=p.querySelector('.ind[data-k="'+x[0]+'"]');el.className='ind';el.querySelector('.val').textContent='';el.querySelector('.st').textContent='';});
+    p.querySelector('.rules').innerHTML='';var vd=p.querySelector('.verdict');vd.className='verdict';
+    var delay=animate?650:0;var base=i*(animate?250:0);
+    IND.forEach(function(x,j){timers.push(setTimeout(function(){var el=p.querySelector('.ind[data-k="'+x[0]+'"]');var good=r.ok[x[0]];
+      el.className='ind '+(good?'ok':'bad');el.querySelector('.val').textContent=r.v[x[0]];el.querySelector('.st').textContent=good?'в норме':'нарушено';el.querySelector('.why').textContent=r.why[x[0]];},base+delay*(j+1)));});
+    timers.push(setTimeout(function(){var rb=p.querySelector('.rules');r.rules.forEach(function(t){var d=document.createElement('div');d.className='rule';d.textContent=t;rb.appendChild(d);});
+      vd.textContent=r.pass?'Заказ принят: все в норме':'Нарушено: '+r.bad;vd.className='verdict on '+(r.pass?'ok':'bad');},base+delay*7));
+    if(!PRINT){var red=r.bad;var tm=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      hist.unshift('Группа '+groups[i]+', раунд '+round+(round===3?(i===0?' (большой)':' (малый)'):'')+': '+ru(pk.L)+' '+ru(pk.C)+' '+ru(pk.O)+' – '+(red?red+' красн.':'все зеленые')+', '+tm);}})(i);}
+  if(any){drawHist();}}
+function drawHist(){try{localStorage.setItem('nz-hist',JSON.stringify(hist.slice(0,60)));}catch(e){}
+  document.getElementById('hist').innerHTML=hist.map(function(h){return '<div>'+h.replace(/[<>&]/g,'')+'</div>';}).join('')||'<div class="note">Пока пусто</div>';}
+function answer(){if(round===1)picks[0]={L:'L2',C:'C2',O:'O2'};else if(round===2)picks[0]={L:'L2',C:'C2',O:'O3'};
+  else{picks[0]={L:'L2',C:'C2',O:'O3'};picks[1]=document.getElementById('p7').checked?{L:'L4',C:'C1',O:'O1'}:{L:'L1',C:'C4',O:'O1'};}
+  checked=[false,false];render();check(true);}
+function setRound(r){round=r;picks=[{L:null,C:null,O:null},{L:null,C:null,O:null}];checked=[false,false];document.body.classList.remove('why');build();}
+document.querySelectorAll('#rsw button').forEach(function(b){b.onclick=function(){setRound(+b.dataset.r);};});
+document.getElementById('bCheck').onclick=function(){check(true);};
+document.getElementById('bWhy').onclick=function(){document.body.classList.toggle('why');};
+document.getElementById('bClear').onclick=function(){picks=[{L:null,C:null,O:null},{L:null,C:null,O:null}];checked=[false,false];render();};
+document.getElementById('bAns').onclick=answer;
+document.getElementById('bHclr').onclick=function(){if(confirm('Очистить историю проверок?')){hist=[];drawHist();}};
+document.getElementById('p7').onchange=function(){checked=[false,false];render();};
+function toggleHost(on){var h=document.getElementById('host');h.classList.toggle('on',on===undefined?!h.classList.contains('on'):on);}
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;var k=e.key;
+  if(k==='h'||k==='H'||k==='р'||k==='Р'){toggleHost();return;}
+  if(!document.getElementById('host').classList.contains('on'))return;
+  if(k==='Enter')check(true);else if(k==='w'||k==='W'||k==='ц'||k==='Ц')document.body.classList.toggle('why');else if(k==='1'||k==='2'||k==='3')setRound(+k);});
+function fit(){var s=Math.min(window.innerWidth/1600,window.innerHeight/900);document.getElementById('stage').style.transform='scale('+s+')';}
+window.addEventListener('resize',fit);fit();
+build();drawHist();
+if(PRINT){document.body.classList.add('print');
+  function pp(s){if(!s)return {L:null,C:null,O:null};var a=s.toUpperCase().split(',');return {L:a[0],C:a[1],O:a[2]};}
+  picks[0]=pp(params.get('pick'));picks[1]=pp(params.get('pick2'));if(params.get('p7')==='1')document.getElementById('p7').checked=true;
+  render();if(params.get('checked')==='1')check(false);if(params.get('why')==='1')document.body.classList.add('why');}
+else if(params.get('mode')==='host')toggleHost(true);
+</script>
+</body>
+</html>
