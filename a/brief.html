@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Полимер-Пак – письмо директора и задание</title>
+<style>
+:root{--navy:#0B2545;--blue:#0091C2;--bg:#F2F5F9;--line:#D6DCE4;--grey:#5D6B7E;--teal:#1F9D8B;--red:#B5524B;--pink:#F8EEED;--ice:#DCEAF3;--mint:#E8F5F3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--navy)}
+.top{background:var(--navy);color:#fff;padding:18px 28px}
+.top .kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#5FC3E4;font-weight:600}
+.top h1{margin:4px 0 0;font-size:clamp(22px,3.4vw,34px)}
+.wrap{max-width:1500px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 28px;box-shadow:0 6px 20px rgba(11,37,69,.06)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:2px solid var(--navy);padding-bottom:10px;margin-bottom:14px;font-size:16px;color:var(--grey)}
+.meta b{color:var(--navy)}
+.doc p{font-size:clamp(17px,1.5vw,20px);line-height:1.5;margin:0 0 10px}
+.doc ol{margin:6px 0 12px;padding-left:0;list-style:none;counter-reset:t}
+.doc li{counter-increment:t;position:relative;padding:8px 0 8px 44px;font-size:clamp(17px,1.45vw,19.5px);line-height:1.45;border-bottom:1px solid #eef1f5}
+.doc li:before{content:counter(t);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:6px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.doc .last{background:var(--pink);color:var(--red);border:1px solid #e6c9c6;border-radius:8px;padding:10px 14px;font-weight:600}
+.side{display:grid;gap:18px;align-content:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h2{margin:0 0 12px;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:var(--bg);border-radius:8px;padding:10px 12px}
+.k .v{font-size:30px;font-weight:800}
+.k .v.bad{color:var(--red)}
+.k .l{font-size:15px;color:var(--grey);margin-top:2px}
+.k .o{font-size:14px;margin-top:4px}
+.cost{margin-top:10px;font-size:17px;line-height:1.5}
+.task{background:var(--navy);color:#fff;border-radius:10px;padding:18px 20px}
+.task h2{color:#5FC3E4}
+.task p{margin:0 0 8px;font-size:clamp(17px,1.5vw,20px);line-height:1.45}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;background:#fff;color:var(--navy);border-radius:6px;overflow:hidden}
+th{background:var(--ice);text-align:center;vertical-align:middle;padding:7px 5px;font-size:14px}
+td{border-top:1px solid var(--line);padding:6px 5px;height:26px}
+.small{font-size:15px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="top"><div class="kick">Полимер-Пак · общий лист</div><h1>Сезон, который нельзя провалить</h1></div>
+<div class="wrap">
+  <div class="doc">
+    <div class="meta"><span><b>Письмо директора</b> · всей команде</span><span>18 ноября, 21:40</span></div>
+    <p>Коллеги, с завтрашнего дня я две недели на запуске новой площадки, связи почти не будет. В понедельник в 9:00 жду от вас общий план команды на ближайшие шесть недель. Все, что можете решить сами, решайте сами.</p>
+    <p><b>Что нужно закрыть в эти шесть недель:</b></p>
+    <ol>
+      <li>Сеть «СеверТорг» прислала претензию: 11 раз номер партии на коробах не совпал с накладной. Это 22% нашего объема пленки. Если в декабре повторится, с января сеть уйдет к другому поставщику. Поставки в сеть: 3, 10, 17 и 24 декабря.</li>
+      <li>План выпуска на декабрь – 2 400 т.</li>
+      <li>Надзор требует поставить ограждения на линии 3 до 14 декабря, проверка 10–14 декабря. Монтаж – два дня, линию на это время нужно остановить.</li>
+      <li>На линии 2 растет вибрация, техслужба просит остановить ее на 36 часов для ремонта.</li>
+      <li>Клиенты «Агро-Юг» и «СтройДом» просят 200 т в первой половине декабря вместо января и доплачивают 6%. Ответ нужен до пятницы.</li>
+      <li>Управляющая компания ждет предложений, как сократить расходы завода на 8% по сравнению с III кварталом. Срок – 27 ноября.</li>
+      <li>На складе с сентября лежат 180 т возвратов от клиентов. В протоколе совещания 2 ноября записано: разобраться, ответственный не назначен.</li>
+    </ol>
+    <p class="last">Мощность у нас 2 550 т в месяц, запас 150 т, так что на все хватит.</p>
+  </div>
+  <div class="side">
+    <div class="card"><h2>Цифры завода за III квартал</h2>
+      <div class="kpi">
+        <div class="k"><div class="v bad">78%</div><div class="l">отгрузки в срок</div><div class="o">ориентир 95%</div></div>
+        <div class="k"><div class="v bad">46</div><div class="l">претензий клиентов</div><div class="o">ориентир 23</div></div>
+        <div class="k"><div class="v bad">96%</div><div class="l">склад заполнен</div><div class="o">ориентир 85%</div></div>
+        <div class="k"><div class="v">182</div><div class="l">млн ₽ расходы за квартал</div><div class="o">в том числе ниже</div></div>
+      </div>
+      <div class="cost">Из них: переработки <b>11 млн ₽</b>, наемный транспорт <b>9 млн ₽</b>, дополнительная площадка склада <b>7 млн ₽</b>.</div>
+    </div>
+    <div class="task"><h2>Задание группе · 35 минут</h2>
+      <p>Подготовьте общий план команды к совещанию с директором в понедельник.</p>
+      <p>Запишите его так, чтобы другая группа могла его прочитать.</p>
+      <p class="small">План пишем в таблице «План штаба» на командном листе. У строки одна фамилия. Факты кладем стикерами на «Доску фактов».</p>
+      <table><thead><tr><th>№</th><th>Задача</th><th>Что решаем</th><th>Хозяин</th><th>К какой дате</th><th>С кем согласовали</th></tr></thead>
+      <tbody><tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+      <p class="small" style="margin-top:10px">О своей роли рассказывайте своими словами. Карточку целиком не пересылайте.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

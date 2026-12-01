@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Полимер-Пак – карточка роли</title>
+<style>
+:root{--navy:#0B2545;--bg:#F2F5F9;--line:#D6DCE4;--grey:#5D6B7E;--teal:#1F9D8B;--red:#B5524B;--c:#0B2545}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--navy)}
+.wrap{max-width:860px;margin:0 auto;padding:0 0 28px}
+.head{background:var(--c);color:#fff;padding:22px 24px 20px;position:relative}
+.head .kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:600}
+.head h1{margin:6px 0 0;font-size:clamp(24px,5vw,34px);line-height:1.15}
+.only{display:inline-block;margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:5px 12px;font-size:14px;font-weight:600}
+.blocks{padding:16px 16px 0;display:grid;gap:12px}
+.b{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:14px 16px}
+.b h2{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.b p{margin:0;font-size:clamp(17px,2.4vw,20px);line-height:1.45}
+.b p+p{margin-top:8px}
+.msgzone{margin:16px 16px 0}
+.msgzone h2{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.env{position:relative;height:210px;max-width:420px;margin:0 auto;cursor:pointer;perspective:900px;-webkit-tap-highlight-color:transparent}
+.env .body{position:absolute;inset:40px 0 0;background:#e9edf3;border:2px solid var(--c);border-radius:6px;overflow:hidden}
+.env .body:before,.env .body:after{content:"";position:absolute;bottom:0;width:60%;height:100%;background:#dfe5ec}
+.env .body:before{left:0;clip-path:polygon(0 0,0 100%,100% 100%)}
+.env .body:after{right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.env .flap{position:absolute;left:0;right:0;top:40px;height:110px;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;transition:transform .7s ease-in-out;z-index:3}
+.env .seal{position:absolute;left:50%;top:118px;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid var(--c);z-index:4;display:flex;align-items:center;justify-content:center;font-size:24px;transition:opacity .4s}
+.env .hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:17px;font-weight:600;z-index:2;color:var(--c)}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .seal{opacity:0}
+.env.open{animation:away .7s .55s forwards}
+@keyframes away{to{height:0;opacity:0;margin:0}}
+.letter{display:none;background:#fff;border:2px solid var(--c);border-radius:8px;padding:18px 18px 16px;box-shadow:0 12px 28px rgba(11,37,69,.18);transform:translateY(30px);opacity:0}
+.letter.on{display:block;animation:up .7s ease-out forwards}
+@keyframes up{to{transform:none;opacity:1}}
+.letter .from{font-size:14px;color:var(--grey);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.letter .txt{font-size:clamp(18px,2.6vw,22px);line-height:1.45}
+.letter .txt+.from{margin-top:16px}
+.tip{margin:16px 16px 0;padding:14px 16px;background:#E8F5F3;border:1px solid #bfe3dc;border-radius:8px;font-size:clamp(16px,2.2vw,19px);line-height:1.45}
+.rule{margin:12px 16px 0;font-size:15px;color:var(--grey)}
+.none{padding:40px 20px;text-align:center;font-size:20px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var ROLES={
+ prod:{c:'#0B2545',n:'Производство',resp:'Три линии, смены, выпуск.',ev:'Выпуск в тоннах; если план выполнен меньше чем на 98%, премию сменам не платят.',sit:'Линии загружены, люди с сентября работают с переработками по субботам. В июне линию 2 останавливали на ремонт, после этого она три дня не выходила на нормальный режим, и завод потерял 90 т.',
+  msg:[['Сообщение от отдела персонала, лично вам','«Два опытных оператора третьей смены написали заявления об уходе с 15 декабря: устали от суббот. Останутся, если рабочих суббот в декабре будет не больше одной».']]},
+ tech:{c:'#1F9D8B',n:'Техническая служба и охрана труда',resp:'Ремонт оборудования и безопасность.',ev:'Простой оборудования не больше 40 часов за квартал, плановые ремонты тоже считаются.',sit:'Вибрация на линии 2 растет третью неделю. Если узел сломается во время работы, ремонт займет до 7 суток. В июне после ремонта линия долго выходила на режим, потому что настраивали ее без технолога: с технологом на смене это занимает 6–8 часов.',
+  msg:[['Сообщение от подрядчика по ограждениям линии 3','«Наша бригада свободна только 7–8 декабря. Даты держим до 30 ноября, потом отдаем другому заказчику».']]},
+ otk:{c:'#B5524B',n:'Качество, ОТК',resp:'Качество и решения по спорным партиям.',ev:'Претензии клиентов не больше 23 за квартал.',sit:'Из 180 т возвратов вы проверили 40 т: 29 т годные, ошибка только в номере партии на ярлыке. По правилам каждую такую партию нужно перепроверить в лаборатории, а лаборатория занята до конца декабря. В августе перемаркированную партию отгрузили без проверки, клиент нашел брак, и вам сделали замечание.',
+  msg:[['Выписка из регламента ОТК','«Для партий, которые вернули только из-за ошибки в маркировке, начальник ОТК своим решением может разрешить выборочную проверку: один рулон из десяти с замером толщины».']]},
+ sklad:{c:'#0091C2',n:'Склад и логистика',resp:'Склад готовой продукции и доставка.',ev:'Затраты на доставку одной тонны.',sit:'Склад заполнен на 96%. Из-за возвратов вы арендуете дополнительную площадку за 7 млн ₽ в квартал. Одна машина в ремонте до середины декабря, приходится нанимать машины, это дороже на 30%. В октябре продажи пообещали клиенту отгрузку в субботу и не спросили вас: грузили сверхурочно, а замечание за переработки получил склад.',
+  msg:[['Сообщение от арендодателя','«Договор продлевается 1 декабря сразу на следующий квартал. Отказаться можно до 27 ноября».'],['Сообщение от транспортной компании','«Машины на 2–4 и 9–11 декабря подтверждаем только по заявкам, полученным до 25 ноября».']]},
+ sales:{c:'#0E7490',n:'Продажи',resp:'Клиенты и выручка.',ev:'Выполнение годового плана по выручке, сейчас 92%.',sit:'Срочный заказ «Агро-Юга» и «СтройДома» – шанс закрыть годовой план. В августе «Агро-Юг» уже получал от завода брак по толщине пленки. Склад в последний месяц на ваши просьбы отвечает, что нет людей.',
+  msg:[['Сообщение от менеджера сети «СеверТорг», по-дружески','«Решение по поставщикам на следующий год примут в середине декабря. Главный вопрос у нашего склада – маркировка. Если до 3 декабря подтвердите, что номера партий у вас вносятся сканером, я смогу отстоять ваш объем».']]},
+ fin:{c:'#5D6B7E',n:'Финансы и снабжение',resp:'Деньги и закупка сырья.',ev:'Расходы завода к III кварталу.',sit:'Основной поставщик сырья с 1 декабря поднимает цену на 12%. Новый поставщик готов продавать на 7% дешевле, но его сырье нужно 10 рабочих дней проверять в лаборатории. Предложение действует до 4 декабря.',
+  msg:[['Звонок из управляющей компании','«Сокращать выплаты людям нельзя. Ищите потери: простои, аренду, наемный транспорт, переработки. Если завод сам найдет 8%, в январе управляющая компания даст деньги на сканеры для всех линий».']]},
+ shift:{c:'#6B5B95',n:'Смена и учет',resp:'Начальник смены, работа смены и учет выпуска.',ev:'Выпуск смены в тоннах.',sit:'Номера партий смена вносит в систему вручную в конце смены, а если смена тяжелая – утром по памяти. Отсюда ошибки на ярлыках. Сканеры лежат в IT с июля: их не включили, потому что начальникам смен нужен час обучения, а со смены в будни не отпускают.',
+  msg:[['Сообщение от службы IT','«28 ноября обновляем систему и можем включить ввод номера партии сканером на одной линии. Заявки до 25 ноября».']]}
+};
+var p=new URLSearchParams(location.search);var key=(p.get('role')||'').toLowerCase();var r=ROLES[key];var app=document.getElementById('app');
+function esc(t){return t.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+if(!r){app.innerHTML='<div class="none">Роль не задана. Откройте свою личную ссылку из Гранатума.</div>';}
+else{
+  document.documentElement.style.setProperty('--c',r.c);document.title='Полимер-Пак – '+r.n;
+  var msgs=r.msg.map(function(m){return '<div class="from">'+esc(m[0])+'</div><div class="txt">'+esc(m[1])+'</div>';}).join('');
+  app.innerHTML=
+   '<div class="head"><div class="kick">Полимер-Пак · карточка роли</div><h1>Ваше подразделение: '+esc(r.n)+'</h1><div class="only">Видите только вы</div></div>'+
+   '<div class="blocks">'+
+    '<div class="b"><h2>За что отвечаете</h2><p>'+esc(r.resp)+'</p></div>'+
+    '<div class="b"><h2>По чему вас оценивают</h2><p>'+esc(r.ev)+'</p></div>'+
+    '<div class="b"><h2>Ситуация</h2><p>'+esc(r.sit)+'</p></div>'+
+   '</div>'+
+   '<div class="msgzone"><h2>Сообщение для вас</h2>'+
+    '<div class="env" id="env" role="button" tabindex="0" aria-label="Открыть сообщение"><div class="body"></div><div class="flap"></div><div class="seal">✉</div><div class="hint">Нажмите, чтобы открыть</div></div>'+
+    '<div class="letter" id="letter">'+msgs+'</div>'+
+   '</div>'+
+   '<div class="tip">Ваш факт может закрыть один из знаков «?» на календаре группы. Решите сами, когда его выложить.</div>'+
+   '<div class="rule">О своей роли рассказывайте своими словами. Карточку целиком не пересылайте.</div>';
+  var env=document.getElementById('env'),letter=document.getElementById('letter');
+  function open(){if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(function(){env.style.display='none';letter.classList.add('on');},1250);
+    try{localStorage.setItem('pp-open-'+key,'1');}catch(e){}}
+  env.addEventListener('click',open);env.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  var was=false;try{was=localStorage.getItem('pp-open-'+key)==='1';}catch(e){}
+  if(was||p.get('print')==='1'&&p.get('open')==='1'){env.style.display='none';letter.classList.add('on');letter.style.opacity=1;letter.style.transform='none';}
+}
+</script>
+</body>
+</html>
