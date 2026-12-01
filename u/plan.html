@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Уборка офиса – проверка плана</title>
+<style>
+:root{--navy:#0B2545;--blue:#0091C2;--card:#F2F5F9;--strip:#DCEAF3;--grey:#5D6B7E;--teal:#1F9D8B;--red:#B5524B;--pink:#F8EEED;--mint:#E8F5F3;--amber:#C98A1B}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;font-family:Manrope,"Segoe UI",Roboto,Arial,sans-serif;color:var(--navy)}
+.top{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.top .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#5FC3E4;font-weight:800}
+.top h1{margin:2px 0 0;font-size:26px}
+.kp{margin-left:auto;display:flex;gap:10px}
+.kp div{background:#17365c;border-radius:10px;padding:6px 14px;font-size:12px;color:#c9d6e6;min-width:120px}
+.kp b{display:block;font-size:20px;color:#fff}
+.kp .bad b{color:#ff9f97}.kp .ok b{color:#7fe0c4}
+.wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:18px 24px;max-width:1500px;margin:0 auto}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+.box{background:var(--card);border-radius:14px;padding:14px 16px}
+.box h2{margin:0 0 10px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:center;vertical-align:middle;font-size:12px;color:var(--grey);font-weight:700;padding:4px}
+td{padding:5px 4px;border-top:1px solid #e1e8f0;vertical-align:middle}
+td.w b{display:block;font-size:14.5px}td.w small{color:var(--grey);font-size:12px}
+.pp{display:flex;gap:4px}
+.pp button{font:inherit;font-size:13px;font-weight:800;width:30px;height:30px;border-radius:8px;border:1.5px solid #c8d3df;background:#fff;color:var(--navy);cursor:pointer}
+.pp button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+select,input[type=time]{font:inherit;font-size:14px;padding:4px 6px;border:1.5px solid #c8d3df;border-radius:8px;background:#fff;color:var(--navy)}
+.dur{font-size:12.5px;color:var(--grey);white-space:nowrap}
+.sv td{font-size:13.5px}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:14px}
+.chk label{display:flex;gap:8px;align-items:center}
+.lim{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.lim label{display:flex;flex-direction:column;gap:4px}
+.go{font:inherit;font-size:17px;font-weight:800;border:0;border-radius:12px;padding:12px 22px;background:var(--blue);color:#fff;cursor:pointer}
+.go.s{background:#fff;color:var(--navy);border:1.5px solid #c8d3df}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+#gantt{position:relative;background:#fff;border-radius:14px;border:1px solid #e1e8f0;height:330px;overflow:hidden}
+.gl{position:absolute;left:0;width:120px;font-size:13px;font-weight:800;display:flex;align-items:center;padding-left:10px}
+.gr{position:absolute;left:120px;right:8px;border-top:1px solid #eef2f6}
+.gh{position:absolute;top:4px;font-size:11px;color:var(--grey);transform:translateX(-50%)}
+.gv{position:absolute;top:20px;bottom:0;width:1px;background:#eef2f6}
+.gb{position:absolute;height:30px;border-radius:7px;color:#fff;font-size:11.5px;font-weight:800;padding:3px 6px;white-space:nowrap;overflow:hidden;line-height:1.15;transform-origin:left;animation:grow .6s ease-out both}
+.gb.bad{outline:3px solid #ff5b4f;animation:grow .6s ease-out both,pulse 1.2s .6s 3}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,91,79,.35)}}
+.end{position:absolute;top:20px;bottom:0;border-left:3px dashed var(--red)}
+#issues{margin-top:12px;display:grid;gap:8px}
+.is{border-radius:10px;padding:9px 12px;font-size:14.5px;display:flex;gap:10px;align-items:flex-start;animation:fade .4s both}
+.is.bad{background:var(--pink);color:#7d2a24}.is.ok{background:var(--mint);color:#13594f}.is.warn{background:#fdf3df;color:#7a5106}
+.is b{font-size:16px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.verdict{font-size:22px;font-weight:800;border-radius:12px;padding:14px 18px;margin-top:12px;display:none}
+.verdict.on{display:block;animation:fade .5s both}
+.verdict.ok{background:var(--teal);color:#fff}.verdict.bad{background:var(--red);color:#fff}
+.note{font-size:12.5px;color:var(--grey);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><div><div class="k">Уборка офиса · проверка плана</div><h1>Сработает ли ваш план?</h1></div>
+<div class="kp"><div id="kB">Бюджет<b>0 из 2 900 ₽</b></div><div id="kE">Закончим к<b>–</b></div><div id="kI">Проблем<b>–</b></div></div></div>
+<div class="wrap">
+<div>
+<div class="box"><h2>Работы: кто делает и с какого времени</h2>
+<table id="tw"><tr><th>Работа</th><th>Кто (А Б В Г)</th><th>Начало</th><th>Длится</th></tr></table>
+<div class="note">Время в условиях указано на одного человека. Чем больше людей, тем быстрее.</div></div>
+<div class="box" style="margin-top:14px"><h2>Услуги: во сколько звоним</h2><table id="ts"></table></div>
+<div class="box" style="margin-top:14px"><h2>Покупки в магазине</h2><div class="chk" id="buy"></div></div>
+<div class="box" style="margin-top:14px"><h2>Кто есть кто (после дополнительной инструкции)</h2><div class="lim" id="lim"></div></div>
+</div>
+<div>
+<div class="bar"><button class="go" id="chk">Проверить план</button><button class="go s" id="ex">Показать пример плана</button><button class="go s" id="clr">Очистить</button></div>
+<div id="gantt"></div>
+<div class="verdict" id="vd"></div>
+<div id="issues"></div>
+</div></div>
+<script>
+var P=['А','Б','В','Г'];var T0=600,T1=1080; // 10:00–18:00
+var W=[
+ {k:'cur_off',n:'Снять шторы',d:200,max:3,ladder:true,h:true,c:'20 окон по 10 мин'},
+ {k:'shop',n:'Сходить в магазин',d:60,max:1,c:'15 мин туда, 30 закупка, 15 обратно'},
+ {k:'web',n:'Убрать паутину',d:180,max:3,ladder:true,h:true,c:'3 ч на одного, нужна стремянка и швабра'},
+ {k:'dish',n:'Вымыть посуду',d:120,max:1,chem:true,c:'2 ч, одна банка средства'},
+ {k:'win',n:'Вымыть окна',d:600,max:3,chem:true,h:true,c:'20 окон по 30 мин'},
+ {k:'desk',n:'Вымыть столы',d:250,max:3,chem:true,c:'50 столов по 5 мин'},
+ {k:'carpet',n:'Пропылесосить палас',d:120,max:2,c:'2 ч, моющих пылесосов два'},
+ {k:'cur_on',n:'Повесить шторы',d:200,max:3,ladder:true,h:true,c:'20 окон по 10 мин'},
+ {k:'pest',n:'Травить тараканов',d:30,max:1,chem:true,bug:true,c:'своими силами, средство из магазина'}];
+var SV=[{k:'plumb',n:'Сантехник',p:280,arr:10,w:15,c:'через 10 мин, 15 мин работы'},{k:'wash',n:'Стирка штор',p:1120,arr:60,w:300,c:'забирают за час, возвращают через 5 ч'},{k:'rat',n:'Крысоловы',p:420,arr:60,w:20,bug:true,c:'через час, 20 мин, потом сутки ничего нельзя'},{k:'bugs',n:'Уничтожение насекомых',p:560,arr:120,w:10,bug:true,c:'через 2 ч, 10 мин, потом сутки ничего нельзя'},{k:'cleaners',n:'Мойщики',p:1400,arr:0,w:480,c:'1 человек на весь день'}];
+var BUY=[{k:'sponge',n:'Губки',p:30},{k:'rags',n:'Тряпки',p:90},{k:'mop',n:'Швабры',p:300},{k:'winsol',n:'Средство для окон',p:150},{k:'furn',n:'Средство для мебели',p:200},{k:'roach',n:'Средство от тараканов',p:150},{k:'ladder',n:'Еще стремянка',p:200}];
+var LIM=[['height','Боится высоты'],['allergy','Аллергия на химию'],['eyes','Плохое зрение'],['bugs','Не переносит насекомых и крыс']];
+var st={w:{},s:{},b:{},l:{}};
+function hm(m){return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');}
+function opts(sel){var h='<option value="">–</option>';for(var m=T0;m<T1;m+=10)h+='<option value="'+m+'"'+(+sel===m?' selected':'')+'>'+hm(m)+'</option>';return h;}
+function dur(w,n){return n?Math.ceil(w.d/Math.min(n,w.max)/5)*5:0;}
+function draw(){var h='<tr><th>Работа</th><th>Кто (А Б В Г)</th><th>Начало</th><th>Длится</th></tr>';
+ W.forEach(function(w){var s=st.w[w.k]||{p:[],t:''};h+='<tr><td class="w"><b>'+w.n+'</b><small>'+w.c+'</small></td><td><div class="pp">'+P.map(function(p,i){return '<button data-w="'+w.k+'" data-p="'+i+'" class="'+(s.p.indexOf(i)>=0?'on':'')+'">'+p+'</button>';}).join('')+'</div></td><td><select data-t="'+w.k+'">'+opts(s.t)+'</select></td><td class="dur">'+(s.p.length?dur(w,s.p.length)+' мин':'')+'</td></tr>';});
+ document.getElementById('tw').innerHTML=h;
+ document.getElementById('ts').innerHTML='<tr><th>Услуга</th><th>Цена</th><th>Звоним в</th></tr>'+SV.map(function(s){return '<tr class="sv"><td class="w"><b>'+s.n+'</b><small>'+s.c+'</small></td><td>'+s.p+' ₽</td><td><select data-s="'+s.k+'">'+opts(st.s[s.k])+'</select></td></tr>';}).join('');
+ document.getElementById('buy').innerHTML=BUY.map(function(b){return '<label><input type="checkbox" data-b="'+b.k+'"'+(st.b[b.k]?' checked':'')+'> '+b.n+' · '+b.p+' ₽</label>';}).join('');
+ document.getElementById('lim').innerHTML=LIM.map(function(l){return '<label>'+l[1]+'<select data-l="'+l[0]+'"><option value="">не знаем</option>'+P.map(function(p,i){return '<option value="'+i+'"'+(st.l[l[0]]===String(i)?' selected':'')+'>'+p+'</option>';}).join('')+'</select></label>';}).join('');
+ document.querySelectorAll('[data-w]').forEach(function(b){b.onclick=function(){var s=st.w[b.dataset.w]=st.w[b.dataset.w]||{p:[],t:''};var i=+b.dataset.p;var j=s.p.indexOf(i);if(j>=0)s.p.splice(j,1);else s.p.push(i);draw();budget();};});
+ document.querySelectorAll('[data-t]').forEach(function(x){x.onchange=function(){var s=st.w[x.dataset.t]=st.w[x.dataset.t]||{p:[],t:''};s.t=x.value;};});
+ document.querySelectorAll('[data-s]').forEach(function(x){x.onchange=function(){st.s[x.dataset.s]=x.value;budget();};});
+ document.querySelectorAll('[data-b]').forEach(function(x){x.onchange=function(){st.b[x.dataset.b]=x.checked;budget();};});
+ document.querySelectorAll('[data-l]').forEach(function(x){x.onchange=function(){st.l[x.dataset.l]=x.value;};});}
+function cost(){var c=0;SV.forEach(function(s){if(st.s[s.k])c+=s.p;});BUY.forEach(function(b){if(st.b[b.k])c+=b.p;});return c;}
+function budget(){var c=cost();var e=document.getElementById('kB');e.innerHTML='Бюджет<b>'+c.toLocaleString('ru-RU')+' из 2 900 ₽</b>';e.className=c>2900?'bad':'';}
+function check(){var I=[];var blocks=[];var busy=P.map(function(){return [];});var endMax=0;
+ function bad(t,id){I.push({c:'bad',t:t,id:id});}
+ var at={};
+ W.forEach(function(w){var s=st.w[w.k];if(!s||!s.p.length||s.t===''){bad('«'+w.n+'» не запланирована: нет исполнителя или времени');return;}
+  var a=+s.t,d=dur(w,s.p.length),e=a+d;at[w.k]={a:a,e:e,p:s.p};endMax=Math.max(endMax,e);
+  s.p.forEach(function(p){busy[p].push({a:a,e:e,k:w.k,n:w.n});});
+  if(s.p.length>w.max)I.push({c:'warn',t:'«'+w.n+'»: больше '+w.max+' человек не помогут ускорить'});
+  if(e>T1)bad('«'+w.n+'» заканчивается в '+hm(e)+', после 18:00',w.k);});
+ busy.forEach(function(L,p){L.sort(function(x,y){return x.a-y.a;});for(var i=1;i<L.length;i++)if(L[i].a<L[i-1].e)bad(P[p]+' одновременно делает «'+L[i-1].n+'» и «'+L[i].n+'»',L[i].k);});
+ var svc={};SV.forEach(function(s){if(st.s[s.k]){var t=+st.s[s.k];svc[s.k]={t:t,a:t+s.arr,e:t+s.arr+s.w};}});
+ if(!svc.plumb)bad('Раковина забита и кран течет: сантехника никто не вызвал');
+ if(svc.plumb&&at.dish&&at.dish.a<svc.plumb.e)bad('Посуду моют до того, как сантехник починил раковину ('+hm(svc.plumb.e)+')','dish');
+ if(!svc.wash)I.push({c:'warn',t:'Шторы пожелтели от табака, а в стирку их не отдали'});
+ if(svc.wash){if(at.cur_off&&svc.wash.a<at.cur_off.e)bad('Стирка приезжает в '+hm(svc.wash.a)+', а шторы еще не сняты (до '+hm(at.cur_off.e)+')');
+  if(at.cur_on&&at.cur_on.a<svc.wash.e)bad('Шторы вешают в '+hm(at.cur_on.a)+', а из стирки их вернут только в '+hm(svc.wash.e),'cur_on');
+  if(svc.wash.e>T1)bad('Шторы вернут из стирки в '+hm(svc.wash.e)+', после 18:00');}
+ if(at.win&&at.cur_off&&at.win.a<at.cur_off.e)bad('Окна моют, пока шторы еще висят','win');
+ if(at.cur_on&&at.win&&at.cur_on.a<at.win.e)bad('Шторы вешают до того, как окна вымыты','cur_on');
+ if(!svc.rat)I.push({c:'warn',t:'Видели крысу, а крысоловов не вызвали'});
+ if(!svc.bugs&&!at.pest)I.push({c:'warn',t:'Тараканов никто не травит'});
+ ['rat','bugs'].forEach(function(k){var s=svc[k];if(!s)return;var nm=k==='rat'?'крысоловов':'насекомых';var after=[];
+   W.forEach(function(w){if(at[w.k]&&w.k!=='pest'&&at[w.k].e>s.a)after.push(w.n);});
+   if(after.length)bad('После '+nm+' сутки ничего делать нельзя, а после их приезда в '+hm(s.a)+' еще идут работы: '+after.join(', '));});
+ if(at.pest){var after2=[];W.forEach(function(w){if(at[w.k]&&w.k!=='pest'&&at[w.k].e>at.pest.a)after2.push(w.n);});if(after2.length)I.push({c:'warn',t:'Травят тараканов до окончания работ: '+after2.join(', '),id:'pest'});
+  if(!st.b.roach)bad('Травят тараканов, но средство от тараканов не купили','pest');}
+ if(at.shop){['web','win','desk'].forEach(function(k){var need={web:'mop',win:'winsol',desk:'furn'}[k];if(at[k]&&st.b[need]&&at[k].a<at.shop.e)bad('«'+W.filter(function(w){return w.k===k;})[0].n+'» начали до возвращения из магазина ('+hm(at.shop.e)+')',k);});}
+ if(at.win&&!st.b.winsol)bad('Окна моют, а средство для окон не купили','win');
+ if(at.desk&&!st.b.furn)bad('Столы моют, а средство для мебели не купили','desk');
+ if(at.web&&!st.b.mop)I.push({c:'warn',t:'Паутину с 4-метровых потолков снимают без швабры'});
+ var lad=3+(st.b.ladder?1:0);for(var t=T0;t<T1;t+=5){var n=0;W.forEach(function(w){if(w.ladder&&at[w.k]&&at[w.k].a<=t&&t<at[w.k].e)n+=Math.min(at[w.k].p.length,w.max);});if(n>lad){bad('В '+hm(t)+' на стремянках '+n+' человека, а стремянок '+lad);break;}}
+ if(at.dish&&at.dish.p.length>1)I.push({c:'warn',t:'Средство для посуды одно, мыть посуду вдвоем неудобно'});
+ var L=st.l;W.forEach(function(w){if(!at[w.k])return;at[w.k].p.forEach(function(p){
+   if(L.height===String(p)&&w.h)bad(P[p]+' боится высоты, а стоит на «'+w.n+'»',w.k);
+   if(L.allergy===String(p)&&w.chem)bad('У '+P[p]+' аллергия на химию, а он на «'+w.n+'»',w.k);
+   if(L.bugs===String(p)&&w.bug)bad(P[p]+' не переносит насекомых, а травит тараканов',w.k);});});
+ var c=cost();if(c>2900)bad('Бюджет '+c+' ₽: больше 2 900 ₽');
+ // график
+ var g=document.getElementById('gantt');var X=function(m){return 120+(m-T0)/(T1-T0)*(g.clientWidth-128);};var hh='';
+ for(var m=T0;m<=T1;m+=60)hh+='<div class="gv" style="left:'+X(m)+'px"></div><div class="gh" style="left:'+X(m)+'px">'+hm(m)+'</div>';
+ var LT=[30,82,134,186,250];P.forEach(function(p,i){var tag=[];LIM.forEach(function(l){if(L[l[0]]===String(i))tag.push(l[1].toLowerCase());});hh+='<div class="gl" style="top:'+LT[i]+'px;height:44px">'+p+(tag.length?'<small style="font-weight:600;color:#5D6B7E;font-size:10px;margin-left:4px;line-height:1.1">'+tag.join(', ')+'</small>':'')+'</div><div class="gr" style="top:'+(LT[i]-4)+'px;height:52px"></div>';});
+ hh+='<div class="gl" style="top:250px;height:60px">Услуги</div>';
+ var badIds={};I.forEach(function(x){if(x.id&&x.c==='bad')badIds[x.id]=1;});
+ var cols={cur_off:'#0091C2',shop:'#5D6B7E',web:'#6B5B95',dish:'#1F9D8B',win:'#0E7490',desk:'#2E8B57',carpet:'#C98A1B',cur_on:'#0091C2',pest:'#B5524B'};var dl=0;
+ W.forEach(function(w){var a=at[w.k];if(!a)return;a.p.forEach(function(p){hh+='<div class="gb'+(badIds[w.k]?' bad':'')+'" title="'+w.n+' '+hm(a.a)+'–'+hm(a.e)+'" style="left:'+X(a.a)+'px;width:'+Math.max(14,X(a.e)-X(a.a))+'px;top:'+(LT[p]+6)+'px;background:'+cols[w.k]+';animation-delay:'+(dl+=0.05)+'s">'+w.n+'</div>';});});
+ var row=0;SV.forEach(function(s){var v=svc[s.k];if(!v||s.k==='cleaners')return;var y=250+(row++%3)*20;hh+='<div class="gb" style="left:'+X(v.t)+'px;width:'+Math.max(14,X(Math.min(T1+60,v.e))-X(v.t))+'px;top:'+y+'px;height:18px;font-size:10px;padding:1px 6px;background:'+(s.bug?'#B5524B':'#8a97a8')+';animation-delay:'+(dl+=0.05)+'s">'+s.n+' '+hm(v.a)+'</div>';});
+ hh+='<div class="end" style="left:'+X(T1)+'px"></div>';g.innerHTML=hh;
+ var ib=document.getElementById('issues');var bads=I.filter(function(x){return x.c==='bad';});
+ ib.innerHTML=I.length?I.map(function(x,i){return '<div class="is '+x.c+'" style="animation-delay:'+(0.4+i*0.12)+'s"><b>'+(x.c==='bad'?'✕':'!')+'</b><span>'+x.t+'</span></div>';}).join(''):'<div class="is ok"><b>✓</b><span>Замечаний нет</span></div>';
+ var vd=document.getElementById('vd');vd.className='verdict on '+(bads.length?'bad':'ok');vd.textContent=bads.length?'План не сработает: проблем '+bads.length:'План выполним. Офис будет готов к '+hm(Math.max(endMax,T0));
+ document.getElementById('kE').innerHTML='Закончим к<b>'+(endMax?hm(endMax):'–')+'</b>';document.getElementById('kE').className=endMax>T1?'bad':'';
+ var ki=document.getElementById('kI');ki.innerHTML='Проблем<b>'+bads.length+'</b>';ki.className=bads.length?'bad':'ok';}
+document.getElementById('chk').onclick=check;
+document.getElementById('clr').onclick=function(){st={w:{},s:{},b:{},l:{}};draw();budget();document.getElementById('gantt').innerHTML='';document.getElementById('issues').innerHTML='';document.getElementById('vd').className='verdict';};
+document.getElementById('ex').onclick=function(){st={w:{cur_off:{p:[1,2,3],t:'600'},shop:{p:[0],t:'600'},web:{p:[3],t:'670'},dish:{p:[0],t:'660'},win:{p:[1,2],t:'670'},desk:{p:[0],t:'780'},carpet:{p:[3],t:'850'},cur_on:{p:[1,2,3],t:'970'},pest:{p:[0],t:'1040'}},
+ s:{plumb:'600',wash:'610',rat:'1010'},b:{sponge:true,rags:true,mop:true,winsol:true,furn:true,roach:true},l:{height:'0',bugs:'1',eyes:'2',allergy:'3'}};draw();budget();check();};
+draw();budget();
+</script>
+</body>
+</html>
