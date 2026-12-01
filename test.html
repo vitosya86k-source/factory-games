@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка встраивания</title>
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#0B2545;color:#fff}
+  .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}
+  h1{font-size:clamp(28px,6vw,72px);margin:0;letter-spacing:.01em}
+  .ok{width:clamp(60px,10vw,120px);height:clamp(60px,10vw,120px);border-radius:50%;background:#1F9D8B;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,6vw,70px);animation:pop .6s ease-out}
+  .clock{font-size:clamp(36px,8vw,110px);font-variant-numeric:tabular-nums;font-weight:700;color:#5FC3E4}
+  .rows{display:grid;grid-template-columns:auto auto;gap:6px 18px;font-size:clamp(15px,2vw,20px);text-align:left;background:rgba(255,255,255,.06);padding:14px 20px;border-radius:10px}
+  .rows b{font-weight:600}
+  .g{color:#7fe0c4}.r{color:#ff9f97}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ok">✓</div>
+  <h1>Встраивание работает</h1>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="rows">
+    <span>Страница внутри другой страницы</span><b id="frame">…</b>
+    <span>localStorage</span><b id="ls">…</b>
+    <span>Размер окна</span><b id="size">…</b>
+  </div>
+</div>
+<script>
+  function tick(){var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('ru-RU');}
+  tick();setInterval(tick,1000);
+  var inFrame;try{inFrame=window.self!==window.top;}catch(e){inFrame=true;}
+  var f=document.getElementById('frame');f.textContent=inFrame?'да':'нет (открыта напрямую)';f.className=inFrame?'g':'';
+  var ok=false;try{localStorage.setItem('__t','1');ok=localStorage.getItem('__t')==='1';localStorage.removeItem('__t');}catch(e){ok=false;}
+  var l=document.getElementById('ls');l.textContent=ok?'работает':'не работает (игры все равно идут)';l.className=ok?'g':'r';
+  function sz(){document.getElementById('size').textContent=window.innerWidth+' × '+window.innerHeight;}
+  sz();window.addEventListener('resize',sz);
+</script>
+</body>
+</html>
