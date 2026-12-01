@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пуск линии – поле субботы</title>
+<style>
+:root{--navy:#0B2545;--blue:#0091C2;--bg:#F2F5F9;--line:#D6DCE4;--grey:#5D6B7E;--teal:#1F9D8B;--red:#B5524B;--pink:#F8EEED;--ice:#DCEAF3;--mint:#E8F5F3;--sky:#5FC3E4;--violet:#6B5B95;--green:#2E8B57}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B2545;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--navy);overflow:hidden;touch-action:none}
+#vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1600px;height:900px;background:var(--bg);position:relative;transform-origin:center;flex:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+.top{height:70px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 20px;gap:16px}
+.top .kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:600}
+.top h1{font-size:25px;margin:2px 0 0;white-space:nowrap}
+.cnt{display:flex;gap:8px;margin-left:auto}
+.cnt div{background:#17365c;border-radius:8px;padding:5px 12px;font-size:14px;color:#c9d6e6;line-height:1.2;min-width:120px}
+.cnt b{display:block;color:#fff;font-size:19px}
+.cnt .bad b{color:#ff9f97}
+.cnt .good b{color:#7fe0c4}
+.tmr{display:flex;align-items:center;gap:10px}
+.tmr .ph{font-size:13px;color:#9fb3c8;text-transform:uppercase;letter-spacing:.08em;text-align:right;line-height:1.2;width:120px}
+.tmr .dg{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;min-width:118px;text-align:right}
+.btn{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--sky);background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+.btn.fill{background:var(--blue);border-color:var(--blue)}
+.strip{height:40px;display:flex;align-items:center;gap:12px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);font-size:16px}
+.strip .q{flex:1;font-size:14px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.strip .q b{color:var(--violet)}
+.sbtn{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap}
+.sbtn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+#gantt{position:absolute;left:20px;top:122px;width:1560px;height:482px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:visible}
+.lab{position:absolute;left:0;width:150px;display:flex;flex-direction:column;justify-content:center;padding-left:12px;border-right:1px solid var(--line);font-size:16px;font-weight:700}
+.lab small{font-weight:400;font-size:13px;color:var(--grey)}
+.lane{position:absolute;left:150px;right:0;border-top:1px solid #edf0f4}
+.hr{position:absolute;top:0;height:28px;font-size:13px;color:var(--grey);transform:translateX(-50%);padding-top:6px}
+.vl{position:absolute;top:28px;bottom:0;width:1px;background:#edf0f4}
+.vl.h{background:#dde3ea}
+.dead{position:absolute;top:0;bottom:0;border-left:3px dashed var(--red);z-index:3;pointer-events:none}
+.dead span{position:absolute;top:3px;left:-1px;transform:translateX(-50%);background:var(--red);color:#fff;font-size:12.5px;font-weight:700;border-radius:5px;padding:2px 8px;white-space:nowrap}
+.zone{position:absolute;z-index:4;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(181,82,75,.30) 0 12px,rgba(181,82,75,.16) 12px 24px);border:2px solid var(--red);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#7d2a24;font-weight:800;font-size:17px;opacity:0;transform:scaleY(.2);transition:opacity .7s,transform .7s}
+.zone.on{opacity:1;transform:none}
+.noh{position:absolute;left:96px;z-index:5;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:2px 6px;opacity:0;transition:opacity .7s;pointer-events:none}
+.noh.on{opacity:1}
+.blk{position:absolute;height:54px;border-radius:7px;color:#fff;padding:3px 7px;font-size:13.5px;line-height:1.2;cursor:grab;z-index:6;box-shadow:0 2px 5px rgba(11,37,69,.25);border:2px solid transparent;overflow:visible}
+.blk .bn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .bt{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden}
+.blk input{width:100%;font:inherit;font-size:13px;border:0;border-radius:4px;padding:1px 5px;margin-top:2px;color:var(--navy);background:rgba(255,255,255,.92)}
+.blk input::placeholder{color:#b5524b}
+.blk.noname{border-color:#ff5b4f;box-shadow:0 0 0 2px #ff5b4f}
+.blk.sec{opacity:.88;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 6px,transparent 6px 12px)}
+.blk.flash{animation:fl 1s infinite}
+@keyframes fl{50%{box-shadow:0 0 0 4px #ff3b30,0 0 18px #ff3b30}}
+.blk.drag{opacity:.75;cursor:grabbing;z-index:50}
+.blk.svc{height:22px;padding:2px 7px;font-size:12px}
+.blk.svc .bn{font-size:12px}
+.svcrest{position:absolute;height:6px;border-radius:3px;z-index:5;pointer-events:none}
+.labtail{position:absolute;height:22px;border-radius:5px;background:repeating-linear-gradient(135deg,#8fa3ba 0 6px,#a8b8cb 6px 12px);color:#0B2545;font-size:12px;font-weight:700;padding:3px 7px;z-index:5;pointer-events:none;white-space:nowrap;overflow:hidden}
+.tag{position:absolute;left:0;bottom:-21px;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:2px 6px;white-space:nowrap;z-index:30;pointer-events:none;animation:tg .4s}
+.tag+.tag{bottom:-41px}
+@keyframes tg{from{opacity:0;transform:translateY(-4px)}}
+#deck{position:absolute;left:20px;right:20px;top:614px;bottom:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#deck .dt{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);font-weight:700;margin-bottom:6px;display:flex;gap:12px}
+#deck .dt span{font-weight:400;letter-spacing:0;text-transform:none}
+.drow{display:flex;flex-wrap:wrap;gap:7px 8px;margin-bottom:8px}
+.card{height:62px;border-radius:7px;color:#fff;padding:5px 8px;cursor:grab;flex:none;position:relative;box-shadow:0 2px 5px rgba(11,37,69,.2);overflow:hidden}
+.card .cn{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cc{font-size:12px;opacity:.92;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card.svc{background:#fff!important;color:var(--navy);border:2px dashed var(--violet)}
+.ghost{position:absolute;z-index:100;pointer-events:none;opacity:.85}
+#lock{position:absolute;left:20px;right:20px;top:122px;bottom:10px;background:rgba(11,37,69,.78);border-radius:10px;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;gap:10px}
+#lock.on{display:flex}
+#lock .big{font-size:38px;font-weight:800}
+#lock .sm{font-size:22px;color:#c9d6e6}
+#pop{position:absolute;z-index:80;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:12px;width:300px;display:none;font-size:15px}
+#pop.on{display:block}
+#pop h4{margin:0 0 8px;font-size:16px}
+#pop .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#pop .row button{font:inherit;font-size:15px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+#pop .row button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#pop input{width:100%;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+#pop .note{font-size:13px;color:var(--grey)}
+/* приемка, условия */
+.over{position:absolute;inset:0;z-index:90;background:var(--bg);display:none;padding:22px 30px}
+.over.on{display:block}
+.over h2{margin:0 0 14px;font-size:32px}
+.items{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.it{background:#fff;border:2px solid var(--line);border-radius:10px;padding:14px;min-height:150px;opacity:.25;transition:all .5s}
+.it.on{opacity:1}
+.it .num{font-size:14px;color:var(--grey);font-weight:700}
+.it .nm{font-size:21px;font-weight:800;margin:4px 0 12px}
+.it .who{font-size:19px}
+.it.cur{transform:scale(1.04);box-shadow:0 8px 24px rgba(11,37,69,.18);border-color:var(--blue)}
+.it.bad.on{background:var(--pink);border-color:var(--red)}
+.it.bad .who{color:var(--red);font-weight:800}
+.it.good.on{border-color:var(--teal);background:var(--mint)}
+.dirq{margin-top:18px;background:var(--navy);color:#fff;border-radius:10px;padding:16px 20px;font-size:26px;font-weight:700}
+.dirq2{margin-top:10px;background:var(--ice);border-radius:10px;padding:12px 18px;font-size:20px}
+.obar{position:absolute;right:30px;top:22px;display:flex;gap:8px}
+.obar button{font:inherit;font-size:16px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.obar button.pri{background:var(--navy);color:#fff}
+.sum{margin-top:12px;font-size:22px;font-weight:700}
+.cond{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:18px;line-height:1.45}
+.cond .c{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.cond h3{margin:0 0 6px;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.cond p{margin:0 0 6px}
+#refl{position:absolute;inset:0;z-index:40;pointer-events:none;display:none}
+#refl.on{display:block}
+#refl .rb{position:absolute;height:54px;border-radius:7px;border:2px dashed #0B2545;background:rgba(95,195,228,.35);color:#0B2545;font-size:12.5px;font-weight:700;padding:3px 6px;white-space:nowrap;overflow:hidden}
+#refl .rb.s{height:22px;font-size:11px;padding:2px 6px}
+#refl .rcap{position:absolute;left:50%;top:-1px;transform:translateX(-50%);background:var(--teal);color:#fff;font-size:17px;font-weight:800;border-radius:0 0 8px 8px;padding:4px 16px;white-space:nowrap}
+body.print .hostonly,body.print .obar{display:none!important}
+.hostonly{display:none}
+body.host .hostonly{display:inline-block}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+  <div class="top">
+    <div><div class="kick" id="kick">Северный полимер · команда 1</div><h1>Пуск линии: суббота</h1></div>
+    <div class="cnt"><div id="cReady">Линия готова к<b>–</b></div><div id="cBudget">Бюджет<b>0 из 5 000 ₽</b></div><div id="cNo">Без фамилии<b>0</b></div></div>
+    <div class="tmr"><div class="ph" id="ph">Таймер команды</div><div class="dg" id="dg">07:00</div><button class="btn fill" id="bStart">Старт</button></div>
+  </div>
+  <div class="strip"><div class="q" id="dirq"></div>
+    <button class="sbtn" id="bCond">Условия</button><button class="sbtn" id="bHints"></button><button class="sbtn pri" id="bAcc">Приемка, пн 6:30</button><button class="sbtn" id="bPng">Картинкой</button><button class="sbtn" id="bClr">Очистить</button>
+    <button class="sbtn hostonly" id="bRef">Показать эталон</button><button class="sbtn hostonly" id="bZ">Уточнения сейчас</button><button class="sbtn hostonly" id="bSkip">Пропустить личный план</button></div>
+  <div id="gantt"></div>
+  <div id="deck"><div class="dt">Колода работ <span>Длина карты = время работы одного человека. Перетащите карту на дорожку. Клик по блоку – фамилия, помощники, вернуть в колоду.</span></div><div class="drow" id="dTasks"></div><div class="dt">Услуги и ресурсы <span>Ставятся на дорожку «Услуги» по времени заявки. Ресурсы: 2 стремянки, 2 комплекта инструмента, бюджет 5 000 ₽.</span></div><div class="drow" id="dSvc"></div></div>
+  <div id="lock"><div class="big">Личный план</div><div class="sm">Пишите свой план на индивидуальном листе. Поле откроется через <span id="lockt">7:00</span></div></div>
+  <div id="pop"></div>
+  <div class="over" id="acc">
+    <div class="obar"><button class="pri" id="aNext">Следующий пункт →</button><button id="aAll">Показать все</button><button id="aClose">Закрыть</button></div>
+    <h2>Приемка в понедельник, 6:30</h2>
+    <div class="items" id="items"></div>
+    <div class="sum" id="asum"></div>
+    <div class="dirq">Директор по каждому пункту: кто лично отвечал? Что вы лично проверили?</div>
+    <div class="dirq2" id="adir"></div>
+  </div>
+  <div class="over" id="cond"><div class="obar"><button id="cClose">Закрыть</button></div><h2>Пуск линии: условия субботы</h2><div class="cond" id="condBody"></div></div>
+</div></div>
+
+<script>
+/*ENGINE-START*/
+var DAY0=480,DAY1=960,NOON=720,LABCLOSE=900,BUDGET=5000;
+var LANES=['A','B','V','G'];
+var LNAME={A:'А',B:'Б',V:'В',G:'Г'};
+var TASKS={
+ les:{n:'Снять временные леса',s:'Леса',base:120,div:2,height:true,c:'на высоте; вдвоем – 1 ч',col:'#0091C2'},
+ clean:{n:'Очистить линию',s:'Очистка',base:180,div:4,c:'до установки ограждений',col:'#1F9D8B'},
+ oil:{n:'Смазать узлы по карте смазки',s:'Смазка',base:90,div:4,key:true,c:'смазка в шкафу мастера, ключ у дежурного до 12:00',col:'#0E7490'},
+ knife:{n:'Заменить режущий узел',s:'Режущий узел',base:60,fixed:true,need:2,c:'только вдвоем',col:'#0B2545'},
+ sensors:{n:'Проверить датчики и аварийные остановы',s:'Датчики',base:60,fixed:true,c:'только с допуском по электробезопасности',col:'#6B5B95'},
+ guard:{n:'Поставить штатные ограждения',s:'Ограждения',base:120,div:2,height:true,c:'на высоте; вдвоем – 1 ч; после очистки, смазки и замены узла',col:'#0091C2'},
+ mark:{n:'Разметка проходов и знаки',s:'Разметка',base:90,div:4,key:true,c:'краска и знаки в шкафу мастера',col:'#2E8B57'},
+ run:{n:'Пробный прогон',s:'Прогон',base:30,fixed:true,need:3,c:'трое одновременно; после всех работ на линии',col:'#B5524B'},
+ lab:{n:'Образцы в лабораторию',s:'Образцы',base:10,fixed:true,tail:60,c:'10 мин + 1 ч; лаборатория до 15:00',col:'#5D6B7E'},
+ act:{n:'Акт приемки и журнал',s:'Акт',base:30,fixed:true,c:'после заключения лаборатории',col:'#0B2545'}
+};
+var TORDER=['les','clean','oil','knife','sensors','guard','mark','run','lab','act'];
+var SVC={
+ elec:{n:'Дежурный электрик',s:'Электрик',cost:0,delay:30,work:40,row:0,c:'бесплатно, до 12:00, через 30 мин, проверка датчиков 40 мин'},
+ cleaning:{n:'Клининг',s:'Клининг',cost:2000,delay:120,work:60,row:1,c:'2 000 ₽, через 2 ч, очистка за 1 ч'},
+ nal:{n:'Наладчик подрядчика',s:'Наладчик',cost:2500,delay:120,work:0,row:2,c:'2 500 ₽, через 2 ч, прогон с одним вашим сотрудником'},
+ lift:{n:'Подъемник',s:'Подъемник',cost:1500,delay:60,work:0,row:3,c:'1 500 ₽, через 1 ч, работы на высоте вдвое быстрее'}
+};
+var SORDER=['elec','cleaning','nal','lift'];
+var ITEMS=[['les','Леса сняты'],['clean','Линия очищена'],['oil','Узлы смазаны'],['knife','Узел заменен'],['sensors','Датчики проверены'],['guard','Ограждения стоят'],['mark','Разметка'],['run','Прогон'],['lab','Лаборатория'],['act','Акт']];
+function find(plan,kind,key){for(var i=0;i<plan.length;i++)if(plan[i].kind===kind&&plan[i].key===key)return plan[i];return null;}
+function liftReady(plan,t){var l=find(plan,'svc','lift');return !!(l&&l.start+SVC.lift.delay<=t);}
+function dur(plan,b){if(b.kind==='svc'){var s=SVC[b.key];return s.delay+s.work;}
+  var t=TASKS[b.key];if(t.fixed)return t.base;var n=Math.min(b.lanes.length,t.div);var d=t.base/n;if(t.height&&liftReady(plan,b.start))d=d/2;return Math.round(d);}
+function end(plan,b){return b.start+dur(plan,b);}
+function done(plan,key){var b=find(plan,'task',key),t=null;if(b)t=end(plan,b);
+  if(key==='lab'&&b)t=end(plan,b)+TASKS.lab.tail;
+  if(key==='clean'){var c=find(plan,'svc','cleaning');if(c){var tc=c.start+SVC.cleaning.delay+SVC.cleaning.work;t=t===null?tc:Math.min(t,tc);}}
+  if(key==='sensors'){var e=find(plan,'svc','elec');if(e){var te=e.start+SVC.elec.delay+SVC.elec.work;t=t===null?te:Math.min(t,te);}}
+  return t;}
+function owner(plan,key){var b=find(plan,'task',key);if(b)return b;if(key==='clean')return find(plan,'svc','cleaning');if(key==='sensors')return find(plan,'svc','elec');return null;}
+function twoNames(s){return /[,;\/+]|\s и\s/.test(s||'');}
+function check(plan,opt){opt=opt||{};var H=[];function hint(b,t){H.push({id:b.id,t:t});}
+  var tasks=plan.filter(function(b){return b.kind==='task';});
+  // один человек – две работы
+  LANES.forEach(function(L){var bs=tasks.filter(function(b){return b.lanes.indexOf(L)>=0;}).sort(function(a,b){return a.start-b.start;});
+    for(var i=0;i<bs.length;i++)for(var j=i+1;j<bs.length;j++){if(bs[j].start<end(plan,bs[i])){hint(bs[j],LNAME[L]+': две работы одновременно');}}});
+  plan.forEach(function(b){if(end(plan,b)>DAY1&&b.kind==='task')hint(b,'После 16:00 – суббота закончилась');if(b.start<DAY0)hint(b,'Раньше 8:00');});
+  var g=find(plan,'task','guard');
+  if(g){[['clean','Ограждения раньше очистки'],['oil','Ограждения раньше смазки'],['knife','Ограждения раньше замены узла']].forEach(function(x){var d=done(plan,x[0]);if(d!==null&&g.start<d)hint(g,x[1]);});}
+  var cl=find(plan,'task','clean');if(cl&&g&&cl.start>=end(plan,g))hint(cl,'Очистка после ограждений');
+  ['oil','mark'].forEach(function(k){var b=find(plan,'task',k);if(b&&b.start>=NOON)hint(b,(k==='oil'?'Смазка':'Разметка')+' после 12:00 – нет ключа');});
+  var kn=find(plan,'task','knife');if(kn&&kn.lanes.length<2)hint(kn,'Узел: только вдвоем');
+  var run=find(plan,'task','run');
+  if(run){var nal=find(plan,'svc','nal');var nalOk=nal&&nal.start+SVC.nal.delay<=run.start;
+    if(run.lanes.length<3&&!nalOk)hint(run,'Прогон: нужны трое одновременно');
+    var last=0;['les','clean','oil','knife','sensors','guard','mark'].forEach(function(k){var d=done(plan,k);if(d!==null&&d>last)last=d;});
+    if(run.start<last)hint(run,'Прогон раньше окончания работ на линии');}
+  var lab=find(plan,'task','lab');
+  if(lab){if(run&&lab.start<end(plan,run))hint(lab,'Образцы раньше прогона');if(end(plan,lab)+TASKS.lab.tail>LABCLOSE)hint(lab,'Лаборатория закрыта в 15:00');}
+  var act=find(plan,'task','act');if(act){var dl=done(plan,'lab');if(dl===null||act.start<dl)hint(act,'Акт раньше заключения лаборатории');}
+  var el=find(plan,'svc','elec');if(el&&el.start+SVC.elec.delay+SVC.elec.work>NOON)hint(el,'Электрик только до 12:00');
+  var budget=0;plan.forEach(function(b){if(b.kind==='svc')budget+=SVC[b.key].cost;});
+  if(budget>BUDGET){var sv=plan.filter(function(b){return b.kind==='svc'&&SVC[b.key].cost>0;});if(sv.length)hint(sv[sv.length-1],'Перерасход бюджета');}
+  // стремянки: на высоте одновременно не больше двух человек без подъемника
+  var hs=tasks.filter(function(b){return TASKS[b.key].height;});
+  for(var t=DAY0;t<DAY1;t+=5){var n=0,who=[];hs.forEach(function(b){if(b.start<=t&&t<end(plan,b)){n+=Math.min(b.lanes.length,2);who.push(b);}});if(n>2&&!liftReady(plan,t)){who.forEach(function(b){hint(b,'Стремянок только две');});break;}}
+  var flash={};
+  if(opt.zones){
+    tasks.forEach(function(b){b.lanes.forEach(function(L){var e=end(plan,b);
+      if(L==='V'&&b.start<NOON){hint(b,'В на линии 1 до 12:00');flash[b.id]=1;}
+      if(L==='G'&&b.start<840&&e>NOON){hint(b,'Г на совещании 12:00–14:00');flash[b.id]=1;}
+      if(L==='A'&&TASKS[b.key].height){hint(b,'У А нет допуска к работам на высоте');flash[b.id]=1;}});});
+    var se=find(plan,'task','sensors');if(se&&se.lanes.indexOf('V')<0)hint(se,'Датчики: нужен допуск по электробезопасности');}
+  // убрать дубли
+  var seen={},out=[];H.forEach(function(h){var k=h.id+'|'+h.t;if(!seen[k]){seen[k]=1;out.push(h);}});
+  var missing=[];ITEMS.forEach(function(it){if(done(plan,it[0])===null)missing.push(it[1]);});
+  var ready=missing.length?null:end(plan,act);
+  var noName=0;plan.forEach(function(b){if(!(b.name||'').trim())noName++;});
+  return {hints:out,flash:flash,missing:missing,ready:ready,budget:budget,noName:noName};}
+function acceptance(plan){return ITEMS.map(function(it){var b=owner(plan,it[0]);var nm=b?(b.name||'').trim():'';
+  return {key:it[0],title:it[1],name:nm,ok:!!(b&&nm&&!twoNames(nm)),why:!b?'нет в плане':!nm?'ничейный пункт':twoNames(nm)?'две фамилии':''};});}
+var REF=[
+ {id:'r1',kind:'task',key:'les',lanes:['B','G'],start:480,name:'Б'},
+ {id:'r2',kind:'svc',key:'elec',lanes:['S'],start:480,name:'А'},
+ {id:'r3',kind:'task',key:'clean',lanes:['A','B','G'],start:550,name:'А'},
+ {id:'r4',kind:'task',key:'oil',lanes:['A'],start:610,name:'А'},
+ {id:'r5',kind:'task',key:'knife',lanes:['B','G'],start:610,name:'Г'},
+ {id:'r6',kind:'task',key:'mark',lanes:['B','G'],start:670,name:'Г'},
+ {id:'r7',kind:'task',key:'guard',lanes:['B','V'],start:720,name:'Б'},
+ {id:'r8',kind:'task',key:'run',lanes:['A','B','V'],start:780,name:'А'},
+ {id:'r9',kind:'task',key:'lab',lanes:['B'],start:810,name:'Б'},
+ {id:'r10',kind:'task',key:'act',lanes:['B'],start:880,name:'Б'}
+];
+function hm(m){return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');}
+/*ENGINE-END*/
+
+/* ======== интерфейс ======== */
+var P=new URLSearchParams(location.search);var PRINT=P.get('print')==='1';var HOST=P.get('mode')==='host';
+var TEAM=P.get('team')||'1';var HINTS=P.get('hints')!=='0';var showHints=HINTS;
+var X0=150,PX=1410/480,HEAD=28,LH=72,LTOP={A:HEAD,B:HEAD+LH,V:HEAD+2*LH,G:HEAD+3*LH},STOP=HEAD+4*LH,SROW=24;
+function xm(m){return X0+(m-DAY0)*PX;}
+var plan=[];var zones=P.get('zones')==='1';var seq=1;
+var G=document.getElementById('gantt');var stage=document.getElementById('stage');
+function save(){if(PRINT)return;try{localStorage.setItem('pl-team-'+TEAM,JSON.stringify({plan:plan,zones:zones,seq:seq}));}catch(e){}}
+function load(){try{var o=JSON.parse(localStorage.getItem('pl-team-'+TEAM)||'null');if(o){plan=o.plan||[];zones=zones||!!o.zones;seq=o.seq||plan.length+1;}}catch(e){}}
+function scale(){return stage.getBoundingClientRect().width/1600;}
+function fit(){var s=Math.min(window.innerWidth/1600,window.innerHeight/900);stage.style.transform='scale('+s+')';}
+window.addEventListener('resize',fit);fit();
+
+/* сетка */
+function grid(){var h='';
+  [['A','А','нач. смены'],['B','Б','механик'],['V','В','электромеханик'],['G','Г','мастер ОТК']].forEach(function(x){h+='<div class="lab" style="top:'+LTOP[x[0]]+'px;height:'+LH+'px">'+x[1]+' <small>'+x[2]+'</small></div><div class="lane" style="top:'+LTOP[x[0]]+'px;height:'+LH+'px"></div>';});
+  h+='<div class="lab" style="top:'+STOP+'px;height:'+(5*SROW+10)+'px">Услуги <small>заявка → приезд → работа</small></div><div class="lane" style="top:'+STOP+'px;height:'+(5*SROW+10)+'px;background:#fafbfd"></div>';
+  for(var m=DAY0;m<=DAY1;m+=10){var hr=m%60===0;h+='<div class="vl'+(hr?' h':'')+'" style="left:'+xm(m)+'px"></div>';if(hr)h+='<div class="hr" style="left:'+xm(m)+'px">'+hm(m)+'</div>';}
+  h+='<div class="dead" style="left:'+xm(NOON)+'px"><span>12:00 электрик и ключ</span></div><div class="dead" style="left:'+xm(LABCLOSE)+'px"><span>15:00 лаборатория</span></div>';
+  h+='<div class="zone" id="zV" style="left:'+xm(480)+'px;width:'+(240*PX)+'px;top:'+(LTOP.V+3)+'px;height:'+(LH-6)+'px">В на линии 1 до 12:00</div>';
+  h+='<div class="zone" id="zG" style="left:'+xm(720)+'px;width:'+(120*PX)+'px;top:'+(LTOP.G+3)+'px;height:'+(LH-6)+'px">Г на совещании</div>';
+  h+='<div class="noh" id="zA" style="top:'+(LTOP.A+6)+'px">нет высоты</div>';
+  h+='<div id="blocks"></div><div id="refl"><div class="rcap">Эталон: линия готова к 15:10, запас 50 минут, бюджет не тронут</div></div>';
+  G.innerHTML=h;}
+grid();
+
+/* колода */
+function cardW(k,svc){var m=svc?(SVC[k].delay+SVC[k].work||SVC[k].delay):TASKS[k].base+(TASKS[k].tail||0);return Math.max(118,m*PX);}
+function deck(){var used={};plan.forEach(function(b){used[b.kind+b.key]=1;});
+  var h='';TORDER.forEach(function(k){if(used['task'+k])return;var t=TASKS[k];h+='<div class="card" data-kind="task" data-key="'+k+'" style="width:'+cardW(k)+'px;background:'+t.col+'" title="'+t.n+': '+t.c+'"><div class="cn">'+t.s+' · '+dtxt(t.base)+'</div><div class="cc">'+t.c+'</div></div>';});
+  document.getElementById('dTasks').innerHTML=h||'<span style="color:#5D6B7E">Все работы на поле</span>';
+  h='';SORDER.forEach(function(k){if(used['svc'+k])return;var s=SVC[k];h+='<div class="card svc" data-kind="svc" data-key="'+k+'" style="width:'+cardW(k,1)+'px" title="'+s.n+': '+s.c+'"><div class="cn">'+s.n+'</div><div class="cc">'+s.c+'</div></div>';});
+  document.getElementById('dSvc').innerHTML=h||'<span style="color:#5D6B7E">Все услуги заказаны</span>';
+  document.querySelectorAll('#deck .card').forEach(function(c){c.addEventListener('pointerdown',startCardDrag);});}
+function dtxt(m){return m>=60?(Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':'')):m+' мин';}
+
+/* отрисовка плана */
+var res;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function draw(){res=check(plan,{zones:zones});var hints={};res.hints.forEach(function(h){(hints[h.id]=hints[h.id]||[]).push(h.t);});
+  var box=document.getElementById('blocks');var h='';
+  plan.forEach(function(b){var d=dur(plan,b);var w=Math.max(d*PX,30);var nm=(b.name||'').trim();
+    if(b.kind==='svc'){var s=SVC[b.key];var top=STOP+5+s.row*SROW;
+      h+='<div class="blk svc'+(nm?'':' noname')+'" data-id="'+b.id+'" style="left:'+xm(b.start)+'px;width:'+w+'px;top:'+top+'px;background:#6B5B95"><div class="bn">'+s.s+' · заявка '+hm(b.start)+(s.work?'':' · на месте с '+hm(b.start+s.delay))+(nm?' · '+esc(nm):'')+'</div>'+tags(hints[b.id])+'</div>';
+      if(!s.work)h+='<div class="svcrest" style="left:'+xm(b.start+s.delay)+'px;width:'+(DAY1-b.start-s.delay)*PX+'px;top:'+(top+8)+'px;background:rgba(107,91,149,.35)"></div>';
+      return;}
+    var t=TASKS[b.key];
+    b.lanes.forEach(function(L,i){var prim=i===0;var lbl=t.s+(b.lanes.length>1?' ('+b.lanes.map(function(x){return LNAME[x];}).join('+')+')':'');
+      h+='<div class="blk'+(prim?'':' sec')+(nm?'':' noname')+(res.flash[b.id]?' flash':'')+'" data-id="'+b.id+'" data-lane="'+L+'" style="left:'+xm(b.start)+'px;width:'+w+'px;top:'+(LTOP[L]+9)+'px;background:'+t.col+'">'+
+        '<div class="bn">'+lbl+'</div><div class="bt">'+hm(b.start)+'–'+hm(b.start+d)+'</div>'+
+        (prim&&w>=100?'<input data-name="'+b.id+'" placeholder="Фамилия" value="'+esc(b.name||'')+'" maxlength="40">':(nm&&w>=60?'<div class="bt">'+esc(nm)+'</div>':''))+
+        (prim?tags(hints[b.id]):'')+'</div>';});
+    if(b.key==='lab'){var e=b.start+d;h+='<div class="labtail" style="left:'+xm(e)+'px;width:'+60*PX+'px;top:'+(STOP+5+4*SROW)+'px">лаборатория → '+hm(e+60)+'</div>';}});
+  box.innerHTML=h;
+  box.querySelectorAll('.blk').forEach(function(el){el.addEventListener('pointerdown',startBlockDrag);});
+  box.querySelectorAll('input[data-name]').forEach(function(inp){inp.addEventListener('pointerdown',function(e){e.stopPropagation();});
+    inp.addEventListener('input',function(){var b=byId(inp.dataset.name);b.name=inp.value;save();counters();inp.closest('.blk').classList.toggle('noname',!inp.value.trim());});
+    inp.addEventListener('change',function(){draw();});});
+  ['zV','zG','zA'].forEach(function(z){document.getElementById(z).classList.toggle('on',zones);});
+  deck();counters();save();}
+function tags(a){if(!showHints||!a)return '';return a.slice(0,2).map(function(t){return '<div class="tag">'+esc(t)+'</div>';}).join('');}
+function counters(){var r=check(plan,{zones:zones});
+  var cr=document.getElementById('cReady');if(r.ready!==null){cr.innerHTML='Линия готова к<b>'+hm(r.ready)+'</b>';cr.className=r.ready<=DAY1&&!r.hints.length?'good':(r.ready>DAY1?'bad':'');}
+  else{cr.innerHTML='Пунктов не закрыто<b>'+r.missing.length+' из 10</b>';cr.className='';}
+  var cb=document.getElementById('cBudget');cb.innerHTML='Бюджет<b>'+r.budget.toLocaleString('ru-RU')+' из 5 000 ₽</b>';cb.className=r.budget>BUDGET?'bad':'';
+  var cn=document.getElementById('cNo');cn.innerHTML='Блоков без фамилии<b>'+r.noName+'</b>';cn.className=r.noName?'bad':(plan.length?'good':'');}
+function byId(id){for(var i=0;i<plan.length;i++)if(plan[i].id===id)return plan[i];}
+
+/* перетаскивание */
+var drag=null;
+function stagePt(e){var r=stage.getBoundingClientRect();var s=r.width/1600;return {x:(e.clientX-r.left)/s,y:(e.clientY-r.top)/s};}
+function ganttPt(p){return {x:p.x-20,y:p.y-122};}
+function laneAt(y){for(var i=0;i<LANES.length;i++){var L=LANES[i];if(y>=LTOP[L]&&y<LTOP[L]+LH)return L;}if(y>=STOP&&y<STOP+5*SROW+10)return 'S';return null;}
+function snap(m){return Math.max(DAY0,Math.min(DAY1-10,Math.round(m/10)*10));}
+function startCardDrag(e){if(locked())return;e.preventDefault();var c=e.currentTarget;var p=stagePt(e);var r=c.getBoundingClientRect(),s=scale();
+  var gh=c.cloneNode(true);gh.classList.add('ghost');gh.style.left=(r.left-stage.getBoundingClientRect().left)/s+'px';gh.style.top=(r.top-stage.getBoundingClientRect().top)/s+'px';stage.appendChild(gh);
+  drag={type:'card',kind:c.dataset.kind,key:c.dataset.key,gh:gh,dx:p.x-parseFloat(gh.style.left),dy:p.y-parseFloat(gh.style.top)};
+  window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);}
+function startBlockDrag(e){if(locked()||e.target.tagName==='INPUT')return;e.preventDefault();var el=e.currentTarget;var b=byId(el.dataset.id);var p=stagePt(e);
+  drag={type:'block',b:b,lane:el.dataset.lane||'S',el:el,sx:p.x,sy:p.y,ox:parseFloat(el.style.left),oy:parseFloat(el.style.top),moved:false};
+  window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);}
+function onMove(e){if(!drag)return;var p=stagePt(e);
+  if(drag.type==='card'){drag.gh.style.left=(p.x-drag.dx)+'px';drag.gh.style.top=(p.y-drag.dy)+'px';}
+  else{var dx=p.x-drag.sx,dy=p.y-drag.sy;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){drag.el.classList.add('drag');drag.el.style.left=(drag.ox+dx)+'px';drag.el.style.top=(drag.oy+dy)+'px';}}}
+function onUp(e){window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);if(!drag)return;var p=stagePt(e),g=ganttPt(p);var d=drag;drag=null;
+  if(d.type==='card'){var left=p.x-d.dx-20;d.gh.remove();var L=laneAt(g.y);if(!L||g.x<X0-20||g.x>1560)return;var m=snap(DAY0+(left-X0)/PX);
+    if(d.kind==='svc'){plan.push({id:'b'+(seq++),kind:'svc',key:d.key,lanes:['S'],start:m,name:''});}
+    else{if(L==='S')return;plan.push({id:'b'+(seq++),kind:'task',key:d.key,lanes:[L],start:m,name:''});}
+    draw();return;}
+  if(!d.moved){openPop(d.b,d.el);return;}
+  var L2=laneAt(g.y);var nx=parseFloat(d.el.style.left);var m2=snap(DAY0+(nx-X0)/PX);d.b.start=m2;
+  if(d.b.kind==='task'&&L2&&L2!=='S'&&L2!==d.lane){var i=d.b.lanes.indexOf(d.lane),j=d.b.lanes.indexOf(L2);if(j>=0){d.b.lanes[j]=d.lane;d.b.lanes[i]=L2;}else d.b.lanes[i]=L2;}
+  draw();}
+/* всплывающее окно блока */
+function openPop(b,el){var pop=document.getElementById('pop');var nm=b.kind==='svc'?SVC[b.key].n:TASKS[b.key].n;var c=b.kind==='svc'?SVC[b.key].c:TASKS[b.key].c;
+  var h='<h4>'+nm+'</h4><div class="note">'+c+'</div><div style="margin-top:8px">Кто отвечает (одна фамилия)</div><input id="pName" value="'+esc(b.name||'')+'" placeholder="Фамилия" maxlength="40">';
+  if(b.kind==='task'){h+='<div style="margin-top:8px">Кто делает (дорожки)</div><div class="row">'+LANES.map(function(L){return '<button data-l="'+L+'" class="'+(b.lanes.indexOf(L)>=0?'on':'')+'">'+LNAME[L]+'</button>';}).join('')+'</div>';}
+  h+='<div class="row" style="margin-top:10px"><button id="pBack">Вернуть в колоду</button><button id="pOk" class="on">Готово</button></div>';
+  pop.innerHTML=h;var r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect(),s=scale();var x=(r.left-sr.left)/s,y=(r.bottom-sr.top)/s+6;
+  pop.style.left=Math.min(x,1600-320)+'px';pop.style.top=(y>560?(r.top-sr.top)/s-250:y)+'px';pop.classList.add('on');
+  var inp=document.getElementById('pName');inp.focus();inp.oninput=function(){b.name=inp.value;save();};inp.onkeydown=function(e){if(e.key==='Enter')closePop();};
+  pop.querySelectorAll('[data-l]').forEach(function(bt){bt.onclick=function(){var L=bt.dataset.l;var i=b.lanes.indexOf(L);if(i>=0){if(b.lanes.length>1)b.lanes.splice(i,1);}else b.lanes.push(L);
+    pop.querySelectorAll('[data-l]').forEach(function(x){x.classList.toggle('on',b.lanes.indexOf(x.dataset.l)>=0);});draw();};});
+  document.getElementById('pBack').onclick=function(){plan=plan.filter(function(x){return x!==b;});closePop();};
+  document.getElementById('pOk').onclick=closePop;}
+function closePop(){document.getElementById('pop').classList.remove('on');draw();}
+stage.addEventListener('pointerdown',function(e){var pop=document.getElementById('pop');if(pop.classList.contains('on')&&!pop.contains(e.target)&&!e.target.closest('.blk'))closePop();});
+
+/* таймер команды */
+var PERS=7*60,COMM=20*60,ZMIN=8*60;var phase=0,left=PERS,run=false,last=0;
+function locked(){return phase===1&&!PRINT;}
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function drawT(){var ph=document.getElementById('ph'),dg=document.getElementById('dg'),bs=document.getElementById('bStart');
+  dg.textContent=fmt(left);
+  ph.innerHTML=phase===0?'Таймер команды':phase===1?'Личный план':phase===2?'Общий план'+(zones?'<br>уточнения':''):'Время вышло';
+  bs.textContent=phase===0?'Старт':run?'Пауза':(phase===3?'Сброс':'Дальше');
+  document.getElementById('lock').classList.toggle('on',locked());document.getElementById('lockt').textContent=fmt(left);}
+function loop(t){if(run){if(last)left-=(t-last)/1000;last=t;
+    if(phase===2&&!zones&&COMM-left>=ZMIN){zones=true;draw();}
+    if(left<=0){if(phase===1){phase=2;left=COMM;}else{phase=3;left=0;run=false;}}
+    drawT();}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+document.getElementById('bStart').onclick=function(){if(phase===0){phase=1;left=PERS;run=true;last=0;}else if(phase===3){phase=0;left=PERS;run=false;}else{run=!run;last=0;}drawT();};
+document.getElementById('bSkip').onclick=function(){phase=2;left=COMM;run=true;last=0;drawT();};
+document.getElementById('bZ').onclick=function(){zones=!zones;draw();};
+
+/* кнопки */
+function hintsBtn(){document.getElementById('bHints').textContent=showHints?'Подсказки: вкл':'Подсказки: выкл';}
+document.getElementById('bHints').onclick=function(){showHints=!showHints;hintsBtn();draw();};
+if(!HINTS&&!HOST)document.getElementById('bHints').style.display='none';
+document.getElementById('bClr').onclick=function(){if(confirm('Очистить план команды?')){plan=[];draw();}};
+document.getElementById('bRef').onclick=function(){var r=document.getElementById('refl');var on=!r.classList.contains('on');drawRef();r.classList.toggle('on',on);this.textContent=on?'Скрыть эталон':'Показать эталон';};
+function drawRef(){var r=document.getElementById('refl');r.querySelectorAll('.rb').forEach(function(x){x.remove();});var h='';
+  REF.forEach(function(b){var d=dur(REF,b);if(b.kind==='svc'){h+='<div class="rb s" style="left:'+xm(b.start)+'px;width:'+d*PX+'px;top:'+(STOP+5+SVC[b.key].row*SROW)+'px">Электрик '+hm(b.start)+'</div>';return;}
+    b.lanes.forEach(function(L){h+='<div class="rb" style="left:'+xm(b.start)+'px;width:'+d*PX+'px;top:'+(LTOP[L]+9)+'px">'+TASKS[b.key].s+'<br>'+hm(b.start)+'–'+hm(b.start+d)+'</div>';});
+    if(b.key==='lab')h+='<div class="rb s" style="left:'+xm(b.start+d)+'px;width:'+60*PX+'px;top:'+(STOP+5+4*SROW)+'px">лаборатория → '+hm(b.start+d+60)+'</div>';});
+  r.insertAdjacentHTML('beforeend',h);}
+var DIRTXT=+TEAM>=4?'«Ответственный за пуск – начальник смены (роль А). За всю линию он отвечает передо мной. Каждый пункт чек-листа подписывает тот, кто за него отвечал».':'«За пуск отвечаете вы четверо вместе. Каждый пункт чек-листа подписывает тот, кто за него отвечал».';
+document.getElementById('dirq').innerHTML='<b>Директор:</b> '+DIRTXT;
+document.getElementById('kick').textContent='Северный полимер · команда '+TEAM;
+
+/* приемка */
+var accStep=0,accData=[];
+function openAcc(blank){accData=blank?ITEMS.map(function(it){return {title:it[1],name:'',blank:true};}):acceptance(plan);accStep=blank?10:0;
+  document.getElementById('adir').textContent=+TEAM>=4?'Начальник смены, вы отвечали за всю линию. Кто лично отвечал за каждый пункт?':'Вы отвечали вчетвером. Кто лично отвечал за каждый пункт?';
+  document.getElementById('acc').classList.add('on');drawAcc();}
+function drawAcc(){var h='';accData.forEach(function(a,i){var on=i<accStep;var cls='it'+(on?' on':'')+(i===accStep-1&&!a.blank?' cur':'')+(a.blank?'':(a.ok?' good':' bad'));
+    h+='<div class="'+cls+'"><div class="num">'+(i+1)+'</div><div class="nm">'+a.title+'</div><div class="who">'+(a.blank?'кто лично?':(on?(a.ok?a.name:(a.name?esc(a.name)+'<br>':'')+a.why):'…'))+'</div></div>';});
+  document.getElementById('items').innerHTML=h;
+  var bad=accData.filter(function(a){return !a.ok&&!a.blank;}).length;
+  document.getElementById('asum').textContent=accStep>=10&&!accData[0].blank?('Ничейных пунктов: '+bad+' из 10'):'';}
+document.getElementById('bAcc').onclick=function(){openAcc(false);};
+document.getElementById('aNext').onclick=function(){if(accStep<10){accStep++;drawAcc();}};
+document.getElementById('aAll').onclick=function(){accStep=10;drawAcc();};
+document.getElementById('aClose').onclick=function(){document.getElementById('acc').classList.remove('on');};
+
+/* условия */
+document.getElementById('condBody').innerHTML=
+ '<div class="c"><h3>Мир</h3><p>Вы – руководители подразделений завода «Северный полимер». В пятницу закончился плановый ремонт линии 2. В понедельник в 7:00 линия должна выйти на режим: первая отгрузка крупному клиенту.</p><p>Директор на планерке: «После каждого ремонта линия запускается с опозданием: то ограждения не поставлены, то датчики не проверены, то лаборатория не подписала. В этот раз будет иначе. В субботу четверо из вас готовят линию к пуску. В понедельник в 6:30 я лично принимаю линию по чек-листу».</p></div>'+
+ '<div class="c"><h3>Роли</h3><p>А – начальник смены линии 2<br>Б – механик линии<br>В – электромеханик<br>Г – мастер ОТК</p><h3 style="margin-top:10px">Суббота, 8:00</h3><p>На верхнем ярусе временные леса, штатные ограждения сняты; на линии стружка, ветошь, масло; узлы не смазаны; стоит старый режущий узел, новый в коробке; датчики и аварийные остановы не проверены; разметка стерта, знаков нет.</p></div>'+
+ '<div class="c"><h3>Ресурсы</h3><p>Суббота 8:00–16:00, 2 стремянки, 2 комплекта инструмента, бюджет 5 000 ₽.</p></div>'+
+ '<div class="c"><h3>Услуги</h3><p>Дежурный электрик – бесплатно, до 12:00, приходит через 30 минут после заявки, проверка датчиков 40 минут. Клининг – 2 000 ₽, через 2 ч, очистка за 1 ч. Наладчик подрядчика – 2 500 ₽, через 2 ч, прогон с одним вашим сотрудником. Подъемник – 1 500 ₽, через 1 ч, работы на высоте вдвое быстрее.</p></div>';
+document.getElementById('bCond').onclick=function(){document.getElementById('cond').classList.add('on');};
+document.getElementById('cClose').onclick=function(){document.getElementById('cond').classList.remove('on');};
+
+/* картинка */
+document.getElementById('bPng').onclick=function(){try{var c=document.createElement('canvas');c.width=1600;c.height=640;var x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,1600,640);x.fillStyle='#0B2545';x.font='bold 26px system-ui, Arial';x.fillText('Пуск линии · команда '+TEAM+(res.ready!==null?' · готово к '+hm(res.ready):' · не хватает работ: '+res.missing.length)+' · бюджет '+res.budget+' ₽',20,36);
+  var oy=60;x.font='13px system-ui, Arial';
+  for(var m=DAY0;m<=DAY1;m+=60){x.fillStyle='#D6DCE4';x.fillRect(xm(m),oy,1,STOP+5*SROW+10);x.fillStyle='#5D6B7E';x.fillText(hm(m),xm(m)-12,oy+18);}
+  [['A','А'],['B','Б'],['V','В'],['G','Г'],['S','Услуги']].forEach(function(l){var y=l[0]==='S'?STOP:LTOP[l[0]];x.fillStyle='#0B2545';x.font='bold 18px system-ui, Arial';x.fillText(l[1],16,oy+y+40);x.fillStyle='#edf0f4';x.fillRect(X0,oy+y,1410,1);});
+  x.strokeStyle='#B5524B';x.setLineDash([8,6]);x.lineWidth=3;[NOON,LABCLOSE].forEach(function(m){x.beginPath();x.moveTo(xm(m),oy);x.lineTo(xm(m),oy+STOP+5*SROW+10);x.stroke();});x.setLineDash([]);
+  if(zones){x.fillStyle='rgba(181,82,75,.25)';x.fillRect(xm(480),oy+LTOP.V+3,240*PX,LH-6);x.fillRect(xm(720),oy+LTOP.G+3,120*PX,LH-6);}
+  plan.forEach(function(b){var d=dur(plan,b);if(b.kind==='svc'){var s=SVC[b.key];x.fillStyle='#6B5B95';x.fillRect(xm(b.start),oy+STOP+5+s.row*SROW,d*PX,20);x.fillStyle='#fff';x.font='12px system-ui, Arial';x.fillText(s.s+' '+(b.name||''),xm(b.start)+4,oy+STOP+19+s.row*SROW);return;}
+    var t=TASKS[b.key];b.lanes.forEach(function(L){var y=oy+LTOP[L]+9;x.fillStyle=t.col;x.fillRect(xm(b.start),y,d*PX,54);if(!(b.name||'').trim()){x.strokeStyle='#ff3b30';x.lineWidth=3;x.strokeRect(xm(b.start),y,d*PX,54);}
+      x.save();x.beginPath();x.rect(xm(b.start),y,d*PX,54);x.clip();x.fillStyle='#fff';x.font='bold 13px system-ui, Arial';x.fillText(t.s,xm(b.start)+5,y+17);x.font='12px system-ui, Arial';x.fillText(hm(b.start)+'–'+hm(b.start+d),xm(b.start)+5,y+33);x.fillText(b.name||'без фамилии',xm(b.start)+5,y+48);x.restore();});});
+  var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='plan-team-'+TEAM+'.png';document.body.appendChild(a);a.click();a.remove();}catch(err){alert('Не получилось сохранить картинку. Сделайте снимок экрана.');}};
+
+/* клавиши и запуск */
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='h'||e.key==='H'||e.key==='р'||e.key==='Р'){document.body.classList.toggle('host');}});
+if(HOST)document.body.classList.add('host');
+if(PRINT){document.body.classList.add('print');var st=P.get('state')||'deck';
+  if(st==='zones')zones=true;if(st==='ref'){plan=JSON.parse(JSON.stringify(REF));zones=true;}
+  if(st==='accept'){draw();openAcc(true);}
+  if(st==='acceptref'){plan=JSON.parse(JSON.stringify(REF));draw();openAcc(false);accStep=10;drawAcc();}
+  document.querySelectorAll('.zone,.noh').forEach(function(z){z.style.transition='none';});}
+else load();
+hintsBtn();draw();drawT();
+</script>
+</body>
+</html>
