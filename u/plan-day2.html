@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка плана – Запуск третьей линии</title>
+<style>
+:root{--navy:#0B2545;--blue:#0091C2;--tint:#F2F5F9;--line:#D6DCE4;--grey:#5D6B7E;--red:#B5524B;--pink:#F8EEED;--teal:#1F9D8B;--mint:#E8F5F3;--txt:#1F2A37}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Manrope,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);background:#fff}
+.top{background:var(--navy);color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.top .k{font-size:12px;letter-spacing:.08em;color:#5FC3E4;font-weight:800;text-transform:uppercase}.top h1{margin:2px 0 0;font-size:24px}
+.kp{display:flex;gap:10px;flex-wrap:wrap}.kp div{background:#12325A;border-radius:12px;padding:8px 14px;min-width:120px;font-size:12px;color:#AFC2D6}
+.kp b{display:block;font-size:20px;color:#fff}.kp .bad b{color:#FFB4AE}.kp .ok b{color:#9BE3D6}
+.wrap{padding:18px 28px;display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:22px}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+.box{background:var(--tint);border-radius:14px;padding:14px 16px;margin-bottom:14px}.box h2{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.note{font-size:13px;color:var(--grey)}button.go{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 14px;background:var(--navy);color:#fff;cursor:pointer}
+button.s{background:#fff;color:var(--navy);border:1px solid var(--line)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+input[type=text]{font:inherit;font-size:13px;width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px}
+textarea{width:100%;font:12.5px/1.4 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px}
+select{font:inherit;padding:7px;border-radius:8px;border:1px solid var(--line)}
+.vb{background:var(--pink);border-radius:12px;padding:10px 12px;margin:8px 0}
+.verdict{font-size:18px;font-weight:800;padding:12px 16px;border-radius:12px;margin:0 0 12px;display:none}.verdict.on{display:block}
+.verdict.ok{background:var(--mint);color:var(--teal)}.verdict.bad{background:var(--pink);color:var(--red)}
+.is{display:flex;gap:10px;padding:8px 12px;border-radius:10px;margin:6px 0;background:#fff;border:1px solid var(--line)}
+.is b{width:20px;flex:none}.is.bad{border-color:#E6B9B5;background:#FFF9F8}.is.bad b{color:var(--red)}.is.warn b{color:#B07A1B}.is.ok b{color:var(--teal)}
+.gantt{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.g{border-collapse:collapse;min-width:760px;width:100%;font-size:12.5px}table.g th,table.g td{border-bottom:1px solid #EEF1F5;padding:0;height:26px}
+table.g th{background:var(--navy);color:#fff;font-weight:700;font-size:11.5px;height:28px}table.g td.n{padding:0 8px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+table.g td.w{width:34px;text-align:center}.bar{display:block;height:18px;margin:0 1px;border-radius:4px;background:#0091C2}
+.bar.crit{background:#0B2545}.bar.bad{background:#B5524B}.bar.opt{background:#8FB9D3}.g td.w16{border-left:2px dashed #B5524B}
+.cash{display:flex;gap:3px;align-items:flex-end;height:150px;padding:10px 8px 0;border:1px solid var(--line);border-radius:12px;background:#fff;overflow-x:auto}
+.cw{flex:1;min-width:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;height:100%;font-size:10.5px;color:var(--grey)}
+.cw .sp{width:70%;background:#0091C2;border-radius:3px 3px 0 0}.cw .sp.bad{background:#B5524B}.cw .av{position:absolute;left:0;right:0;border-top:2px solid #1F9D8B}
+.legend{font-size:12px;color:var(--grey);margin:6px 0 14px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px}
+#chat{min-height:180px}
+.quick summary{cursor:pointer;color:var(--navy);font-size:16px;font-weight:800}
+.quick p{margin:8px 0}
+.q-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;margin:12px 0}
+.q-control{display:flex;flex-direction:column;gap:3px;color:var(--navy);font-size:13px;font-weight:700}
+.q-control select{width:100%;max-width:100%;background:#fff;font-size:13px}
+.q-stage{grid-column:1/-1}
+.q-choice{display:flex;align-items:flex-start;gap:4px;font-size:13px}
+.q-choice input{margin-top:3px}
+.q-live{font-size:13px;color:var(--grey);margin-top:6px;min-height:1.45em}
+@media(max-width:370px){.q-grid{grid-template-columns:1fr}}
+
+</style></head><body>
+<div class="top"><div><div class="k">День 2 · Запуск третьей линии · проверка плана</div><h1>Сработает ли план запуска?</h1></div>
+<div class="kp"><div id="kS">Первая отгрузка<b>–</b></div><div id="kC">Расходы<b>–</b></div><div id="kR">Резерв<b>–</b></div><div id="kI">Проблем<b>–</b></div></div></div>
+<div class="wrap"><div>
+
+<details class="box quick" id="quick"><summary>Проверить решения на общем экране</summary>
+<p class="note">Для ведущего на защите. Подставьте решения группы в один рабочий вариант. Остальные работы уже заданы. В расчете можно сопоставить готовность к отгрузке и баланс по неделям. Уточните у команды, кто заказал гранулы с двухнедельным сроком поставки и кто передает клиенту протокол ОТК.</p>
+<div class="q-grid">
+<label class="q-control q-stage">Условия кейса
+<select id="q-stage">
+<option value="0">До новостей</option>
+<option value="1">После новости поставщика</option>
+<option value="2" selected>После новости банка</option>
+<option value="3">После запроса клиента</option>
+</select></label>
+<label class="q-control">Неделя заказа станка<select id="q-order"></select></label>
+<label class="q-control">Неделя заявки на кредит<select id="q-credit"></select></label>
+<label class="q-control">Какую неделю предлагаем клиенту<select id="q-ship"><option value="15">15 · принять запрос</option><option value="16">16 · сохранить срок договора</option></select></label>
+<label class="q-choice"><input type="checkbox" id="q-air"> Авиадоставка</label>
+<label class="q-choice"><input type="checkbox" id="q-advance"> Доп. аванс подтвержден</label>
+<label class="q-choice"><input type="checkbox" id="q-lawsuit"> Подать иск</label>
+<label class="q-choice"><input type="checkbox" id="q-corp"> Провести корпоратив</label>
+<label class="q-choice"><input type="checkbox" id="q-furn"> Купить мебель</label>
+</div>
+<p class="note">Если клиент просит неделю 15, сравните ее с договорной неделей 16. Расчет относится к первой отгрузке. Доп. аванс учитывается на неделе 4, если клиент подтвердил график, полученный до недели 3. Корпоратив и мебель в этой проверке оплачиваются на неделе 1.</p>
+<button class="go" type="button" id="q-run">Проверить развилку</button>
+<div class="q-live" id="q-live" role="status"></div>
+</details>
+<div class="box"><h2>Таблица группы</h2>
+<div class="vb"><label><input type="checkbox" id="vb"> <b>Новость поставщика:</b> станок едет 10 недель вместо 8, авиадоставка 0,7 млн ₽ возвращает 8</label><br><label><input type="checkbox" id="vb2"> <b>Новость банка:</b> кредит не больше 5,0 млн ₽</label><br><label><input type="checkbox" id="vb3"> <b>Запрос клиента:</b> первая отгрузка на неделе 15 вместо 16</label></div>
+<div class="row"><select id="grp"><option>Группа 1</option><option>Группа 2</option></select><button class="go s" id="imp">Посчитать из вставленной таблицы</button></div>
+<textarea id="paste" rows="5" placeholder="Как вставить план: в Гранатуме выделите таблицу мышью, Ctrl+C, вставьте сюда"></textarea>
+<div class="row"><button class="go s" id="ex1">Рабочий вариант</button><button class="go s" id="ex2">После новости поставщика</button><button class="go s" id="ex3">После новости банка</button><button class="go s" id="ex4">После запроса клиента</button><button class="go s" id="clr">Очистить</button></div>
+<div class="note" id="st"></div></div>
+<div class="box"><h2>Что проверяет файл</h2><div class="note">Сроки и последовательность работ по карточкам ролей, критический путь станка, готовность цеха к пробной партии, место на складе, заключение юриста до отгрузки, общий бюджет и деньги на счете в каждую неделю (кредит приходит через 3 недели после заявки). Стоимость берется по карточкам; если в таблице другая цифра, файл это отметит.</div></div>
+</div><div>
+<div class="verdict" id="vd"></div>
+<div class="gantt" id="gantt"></div>
+<div class="legend"><i style="background:#0B2545"></i>критический путь станка<i style="background:#0091C2"></i>работа<i style="background:#8FB9D3"></i>по выбору<i style="background:#B5524B"></i>с ошибкой · <span id="ship-legend">красная линия – неделя 16</span></div>
+<h2 style="font-size:16px;color:#0B2545;margin:6px 0">Деньги по неделям</h2>
+<div class="cash" id="cash"></div><div class="legend"><i style="background:#0091C2"></i>потрачено нарастающим итогом<i style="background:#1F9D8B"></i>доступно на счете<i style="background:#B5524B"></i>кассовый разрыв</div>
+<div id="issues"></div>
+<div class="box" id="chatbox" hidden><h2>Обратная связь для чата</h2><textarea id="chat" readonly></textarea>
+<div class="row"><button class="go" id="cp">Скопировать для чата</button><span class="note">Черновик. Перед отправкой сверьте группу, неделю отгрузки и текст.</span></div></div>
+</div></div>
+<script>
+var DATA={"works": [{"id": "machine", "name": "Новый станок шероховатости: заказ и поставка", "dept": "Производство", "dur": 8, "cost": 4.0, "req": true}, {"id": "oldmach", "name": "Ремонт старого станка", "dept": "Производство / Ремонт", "dur": 2, "cost": 0.8, "req": false}, {"id": "electric", "name": "Замена электрики в цехе 3", "dept": "Ремонт", "dur": 3, "cost": 1.0, "req": true}, {"id": "montage", "name": "Монтаж и отладка станка (внешние наладчики)", "dept": "Ремонт", "dur": 2, "cost": 1.2, "req": true}, {"id": "climate", "name": "Отопление и климат-система", "dept": "Ремонт", "dur": 5, "cost": 1.5, "req": true}, {"id": "it", "name": "Датчики и ПО контроля климата", "dept": "IT", "dur": 2, "cost": 0.6, "req": true}, {"id": "hire_w", "name": "Подбор рабочих на линию", "dept": "HR", "dur": 3, "cost": 0.2, "req": true}, {"id": "train_w", "name": "Обучение новых рабочих на рабочем месте", "dept": "Производство", "dur": 2, "cost": 0.0, "req": true}, {"id": "hire_r", "name": "Подбор двух ремонтников", "dept": "HR", "dur": 3, "cost": 0.1, "req": true}, {"id": "hire_s", "name": "Подбор продажников", "dept": "HR", "dur": 4, "cost": 0.1, "req": false}, {"id": "train_s", "name": "Обучение новых продажников", "dept": "HR", "dur": 2, "cost": 0.5, "req": false}, {"id": "salary", "name": "Зарплата новых сотрудников до первой отгрузки", "dept": "HR / Финансы", "dur": 1, "cost": 0.8, "req": true}, {"id": "lawyer", "name": "Поиск международного юриста", "dept": "HR", "dur": 8, "cost": 0.0, "req": true}, {"id": "patent", "name": "Ответ на патентную претензию и заключение юриста", "dept": "Юрист", "dur": 3, "cost": 2.5, "req": true}, {"id": "lawsuit", "name": "Иск к бывшим продажникам", "dept": "Юрист", "dur": 1, "cost": 0.8, "req": false}, {"id": "rent", "name": "Аренда склада под шары 20 см", "dept": "Склад", "dur": 1, "cost": 0.5, "req": false}, {"id": "sale", "name": "Распродажа запаса шаров 10 см", "dept": "Продажи / Склад", "dur": 4, "cost": 0.0, "req": false}, {"id": "feed", "name": "Подвоз сырья в цех 3: мини-склад и график погрузчиков", "dept": "?", "dur": 1, "cost": 0.2, "req": true}, {"id": "pack", "name": "Новая упаковка и схема перевозок", "dept": "Логистика", "dur": 3, "cost": 0.6, "req": true}, {"id": "trial", "name": "Пробная партия", "dept": "Производство", "dur": 2, "cost": 0.0, "req": true}, {"id": "accept", "name": "Приемка клиентом", "dept": "Продажи", "dur": 1, "cost": 0.0, "req": true}, {"id": "ship", "name": "Первая отгрузка клиенту", "dept": "Логистика", "dur": 1, "cost": 0.0, "req": true}, {"id": "corp", "name": "Корпоратив (день рождения компании)", "dept": "HR", "dur": 1, "cost": 0.7, "req": false}, {"id": "furn", "name": "Мебель в переговорную", "dept": "Финансы", "dur": 1, "cost": 0.3, "req": false}], "ideal": {"machine": {"s": 2, "e": 9, "c": 4.0}, "electric": {"s": 1, "e": 3, "c": 1.0}, "climate": {"s": 4, "e": 8, "c": 1.5}, "it": {"s": 7, "e": 8, "c": 0.6}, "montage": {"s": 10, "e": 11, "c": 1.2}, "hire_s": {"s": 1, "e": 4, "c": 0.1}, "train_s": {"s": 5, "e": 6, "c": 0.5}, "sale": {"s": 7, "e": 10, "c": 0.0}, "hire_w": {"s": 5, "e": 7, "c": 0.2}, "hire_r": {"s": 5, "e": 7, "c": 0.1}, "train_w": {"s": 8, "e": 9, "c": 0.0}, "salary": {"s": 8, "e": 8, "c": 0.8}, "lawyer": {"s": 1, "e": 8, "c": 0.0}, "patent": {"s": 9, "e": 11, "c": 2.5}, "lawsuit": {"s": 3, "e": 3, "c": 0.8}, "feed": {"s": 10, "e": 10, "c": 0.2}, "pack": {"s": 11, "e": 13, "c": 0.6}, "trial": {"s": 12, "e": 13, "c": 0.0}, "accept": {"s": 14, "e": 14, "c": 0.0}, "ship": {"s": 16, "e": 16, "c": 0.0}}, "ideal1": {"machine": {"s": 2, "e": 9, "c": 4.0}, "electric": {"s": 1, "e": 3, "c": 1.0}, "climate": {"s": 4, "e": 8, "c": 1.5}, "it": {"s": 7, "e": 8, "c": 0.6}, "montage": {"s": 10, "e": 11, "c": 1.2}, "hire_s": {"s": 1, "e": 4, "c": 0.1}, "train_s": {"s": 5, "e": 6, "c": 0.5}, "sale": {"s": 7, "e": 10, "c": 0.0}, "hire_w": {"s": 5, "e": 7, "c": 0.2}, "hire_r": {"s": 5, "e": 7, "c": 0.1}, "train_w": {"s": 8, "e": 9, "c": 0.0}, "salary": {"s": 8, "e": 8, "c": 0.8}, "lawyer": {"s": 1, "e": 8, "c": 0.0}, "patent": {"s": 9, "e": 11, "c": 2.5}, "lawsuit": {"s": 3, "e": 3, "c": 0.8}, "feed": {"s": 10, "e": 10, "c": 0.2}, "pack": {"s": 11, "e": 13, "c": 0.6}, "trial": {"s": 12, "e": 13, "c": 0.0}, "accept": {"s": 14, "e": 14, "c": 0.0}, "ship": {"s": 16, "e": 16, "c": 0.0}, "air": {"s": 2, "e": 2, "c": 0.7}}, "ideal2": {"machine": {"s": 2, "e": 9, "c": 4.0}, "electric": {"s": 1, "e": 3, "c": 1.0}, "climate": {"s": 4, "e": 8, "c": 1.5}, "it": {"s": 7, "e": 8, "c": 0.6}, "montage": {"s": 10, "e": 11, "c": 1.2}, "hire_s": {"s": 1, "e": 4, "c": 0.1}, "train_s": {"s": 5, "e": 6, "c": 0.5}, "sale": {"s": 7, "e": 10, "c": 0.0}, "hire_w": {"s": 5, "e": 7, "c": 0.2}, "hire_r": {"s": 5, "e": 7, "c": 0.1}, "train_w": {"s": 8, "e": 9, "c": 0.0}, "salary": {"s": 8, "e": 8, "c": 0.8}, "lawyer": {"s": 1, "e": 8, "c": 0.0}, "patent": {"s": 9, "e": 11, "c": 2.5}, "lawsuit": {"s": 3, "e": 3, "c": 0.8}, "feed": {"s": 10, "e": 10, "c": 0.2}, "pack": {"s": 11, "e": 13, "c": 0.6}, "trial": {"s": 12, "e": 13, "c": 0.0}, "accept": {"s": 14, "e": 14, "c": 0.0}, "ship": {"s": 16, "e": 16, "c": 0.0}, "air": {"s": 2, "e": 2, "c": 0.7}, "advance": {"s": 4, "e": 4, "c": 1.0}}, "credit": {"week": 1, "amount": 6.0}, "adv": 9.0, "cmax": 6.0, "lag": 3, "ship": 16};
+var W={};DATA.works.forEach(function(w){W[w.id]=w;});
+var KW=[['air',/авиа/],['advance',/аванс|поступлен/],['credit',/кредит/],['oldmach',/стар[а-я]*\s+станк|ремонт[а-я]*\s+стар/],['montage',/монтаж|отладк/],['machine',/станок|станк/],['electric',/электрик/],
+ ['it',/датчик|контрол[а-я]*\s+климат|(^|\s)по(\s|$)/],['climate',/климат|отоплен/],['train_w',/обучен[а-я]*\s+(нов[а-я]*\s+)?рабоч/],['hire_w',/рабоч/],['hire_r',/ремонтник/],
+ ['lawsuit',/(^|\s)иск(\s|$)|судеб/],['train_s',/обучен[а-я]*\s+(нов[а-я]*\s+)?продаж/],['hire_s',/подбор[а-я]*\s+продаж|продажник/],['salary',/зарплат/],['lawyer',/поиск[а-я]*\s+(междунар[а-я]*\s+)?юрист/],
+ ['patent',/патент|претенз/],['rent',/аренд/],['sale',/распродаж|запас/],['feed',/сырь|мини-склад|подвоз/],['pack',/упаковк|перевоз/],
+ ['trial',/пробн/],['accept',/приемк/],['ship',/отгрузк/],['corp',/корпоратив/],['furn',/мебел/]];
+function nrm(x){return String(x==null?'':x).toLowerCase().replace(/ё/g,'е').replace(/[—–]/g,'-').trim();}
+function num(x){var m=String(x==null?'':x).replace(/\s/g,'').replace(',','.').match(/-?\d+(\.\d+)?/);return m?+m[0]:null;}
+function csvRows(t){var rows=[],row=[],f='',q=false;for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}else{if(ch==='"')q=true;else if(ch===','){row.push(f);f='';}else if(ch==='\n'){row.push(f);rows.push(row);row=[];f='';}else if(ch!=='\r')f+=ch;}}if(f||row.length){row.push(f);rows.push(row);}return rows;}
+function splitTsv(t){return t.split(/\r?\n/).map(function(l){return l.split('\t');});}
+var P=null,INFO={unk:[],rows:0,costDiff:[]};
+function parse(rows){var plan={},credit={week:null,amount:0},col={n:0,on:1,who:2,s:3,e:4,c:5,cm:6};INFO={unk:[],rows:0,costDiff:[]};
+ rows.forEach(function(r){var low=r.map(nrm);var j=low.join(' ');
+  if(/работ/.test(j)&&/начал/.test(j)){low.forEach(function(x,i){if(/^работ/.test(x))col.n=i;else if(/коммент|зависит/.test(x))col.cm=i;else if(/делаем/.test(x))col.on=i;else if(/кто/.test(x))col.who=i;else if(/начал/.test(x))col.s=i;else if(/конец/.test(x))col.e=i;else if(/стоим/.test(x))col.c=i;else if(/коммент/.test(x))col.cm=i;});return;}
+  var name=low[col.n]||'';if(!name||/итого|доступно|резерв|своя строка/.test(name))return;
+  var id=null;for(var k=0;k<KW.length;k++){if(KW[k][1].test(name)){id=KW[k][0];break;}}
+  var on=low[col.on]||'',s=num(r[col.s]),e=num(r[col.e]),c=num(r[col.c]);
+  if(id==='credit'){if(s!==null){credit.week=s;credit.amount=c===null?0:c;}return;}
+  var planned=/^(да|\+|yes|x|х)/.test(on)||(on===''&&s!==null);if(/^нет/.test(on))planned=false;
+  if(!id){if(planned||s!==null)INFO.unk.push(r[col.n]);return;}
+  INFO.rows++;
+  if(!planned){return;}
+  plan[id]={s:s,e:e,c:c,who:r[col.who]||''};});
+ return {plan:plan,credit:credit};}
+function check(pl){var plan=pl.plan,cr=pl.credit,I=[],V=document.getElementById('vb').checked,V2=document.getElementById('vb2').checked,clientRequested=document.getElementById('vb3').checked,CMAX=V2?5:DATA.cmax;
+ function bad(t,id){I.push({c:'bad',t:t,id:id});}function warn(t,id){I.push({c:'warn',t:t,id:id});}
+ var E={};// effective end
+ Object.keys(plan).forEach(function(k){var p=plan[k],w=W[k]||{dur:1,name:k==='advance'?'Дополнительный аванс клиента':'Авиадоставка станка'};if(p.s===null){bad('«'+w.name+'»: не указана неделя начала',k);return;}
+  var d=w.dur;if(k==='machine'){d=V&&!plan.air?10:8;}
+  var minE=p.s+d-1;if(p.e!==null&&p.e<minE&&k!=='salary'){bad('«'+w.name+'» занимает '+d+' нед.: при старте на неделе '+p.s+' закончится не раньше недели '+minE+', а в таблице – '+p.e,k);}
+  E[k]=Math.max(minE,p.e===null?minE:p.e);if(k==='salary'||k==='ship')E[k]=p.s;});
+ function has(k){return plan[k]&&plan[k].s!==null;}
+ function need(k,why){if(!has(k))bad('Нет работы «'+W[k].name+'»'+(why?': '+why:''),k);}
+ need('machine','без нового станка объем контракта не выполнить');need('electric');need('montage');need('climate');need('it','без контроля климата пробную партию не засчитают');
+ need('hire_w','на линии 17 человек, а запуститься можно минимум с 20');need('train_w');need('hire_r','к пробной партии нужны еще 2 ремонтника');need('salary','зарплата новых сотрудников до отгрузки');
+ need('lawyer','без заключения международного юриста отгружать нельзя');need('patent');need('feed','сырье на линию 3 никто не подвозит');need('pack','без новой упаковки отгрузку не сделать');
+ need('trial');need('accept');need('ship','в плане должна быть явная строка первой отгрузки');
+ if(!has('rent')&&!has('sale'))bad('Продукции с пробной партии негде лежать: нет ни аренды склада, ни распродажи запаса','rent');
+ if(has('oldmach')&&!has('machine'))bad('Только ремонт старого станка: 15% брака, объем контракта не выполнить, клиент примет партию только с нового станка','oldmach');
+ if(has('oldmach')&&has('machine'))warn('Ремонт старого станка вместе с новым – лишние 0,8 млн ₽','oldmach');
+ if(V&&has('machine')&&!has('air'))warn('По новым условиям станок едет 10 недель: прибудет к концу недели '+E.machine+'. Авиадоставку не заказали','machine');
+ // зависимости
+ function after(k,deps,what){if(!has(k))return;deps.forEach(function(dp){var d=dp[0];if(has(d)&&plan[k].s<=E[d])bad('«'+W[k].name+'» начинается на неделе '+plan[k].s+', а '+dp[1]+' – только к концу недели '+E[d],k);});}
+ after('montage',[['machine','станок приедет'],['electric','электрика будет готова']]);
+ after('climate',[['electric','электрика будет готова']]);
+ after('train_w',[['hire_w','рабочие выйдут']]);after('train_s',[['hire_s','продажники выйдут']]);
+ after('sale',[['train_s','продажники обучатся']]);if(has('sale')&&(!has('hire_s')||!has('train_s')))bad('Распродажу запаса вдвоем без базы не провести: нужны новые продажники','sale');
+ after('patent',[['lawyer','юриста найдут']]);
+ after('trial',[['montage','станок отладят'],['climate','климат-система заработает'],['it','контроль климата заработает'],['train_w','новые рабочие обучатся'],['hire_r','ремонтники выйдут'],['feed','подвоз сырья наладят']]);
+ if(has('trial')){var sp=Infinity;if(has('rent'))sp=Math.min(sp,E.rent);if(has('sale'))sp=Math.min(sp,E.sale);if(sp!==Infinity&&plan.trial.s<=sp)bad('Пробная партия на неделе '+plan.trial.s+', а место на складе появится только к концу недели '+sp,'trial');}
+ after('accept',[['trial','пробная партия закончится']]);
+ if(has('it')&&has('climate')&&plan.it.s<plan.climate.s+2){warn('Датчики ставят до монтажа климат-системы: придется переделывать, +0,3 млн ₽','it');}
+ if(has('lawsuit')){if(plan.lawsuit.s>10)warn('Иск подан на неделе '+plan.lawsuit.s+', а нужно не позже недели 10: бывшие продажники уведут ключевого клиента','lawsuit');}else warn('Иск к бывшим продажникам не подан: риск потерять ключевого клиента','lawsuit');
+ if(has('corp')){var cc=plan.corp.c===null?0.7:plan.corp.c;if(cc>=0.7)warn('Корпоратив за 0,7 млн ₽ до запуска – второстепенный расход при бюджете впритык','corp');}
+ if(has('furn'))warn('Мебель в переговорную – просьба «срочно», но к запуску отношения не имеет','furn');
+ // отгрузка: каскад – если зависимые работы сдвинуть, когда реально готовы
+ var DEP={montage:['machine','electric'],climate:['electric'],train_w:['hire_w'],train_s:['hire_s'],sale:['train_s'],patent:['lawyer'],trial:['montage','climate','it','train_w','hire_r','feed','SPACE'],accept:['trial']};
+ var EF={};function ef(k){if(EF[k]!==undefined)return EF[k];if(k==='SPACE'){var v=Infinity;if(has('rent'))v=Math.min(v,ef('rent'));if(has('sale'))v=Math.min(v,ef('sale'));EF[k]=v===Infinity?0:v;return EF[k];}
+  if(!has(k)){EF[k]=0;return 0;}var d=(W[k]||{dur:1}).dur;if(k==='machine')d=V&&!plan.air?10:8;var es=plan[k].s;
+  (DEP[k]||[]).forEach(function(x){es=Math.max(es,ef(x)+1);});if(k==='it'&&has('climate'))es=Math.max(es,ef('climate')-2);EF[k]=Math.max(es+d-1,E[k]||0);return EF[k];}
+ var shipW=0;['accept','pack','patent'].forEach(function(k){if(has(k))shipW=Math.max(shipW,ef(k)+1);});
+ if(V&&has('machine')&&!has('montage')){}
+ var shipPlan=has('ship')?plan.ship.s:0;
+ var acceptedEarly=clientRequested&&shipPlan===DATA.ship-1;
+ var target=acceptedEarly?DATA.ship-1:DATA.ship;
+ if(shipW>target)bad('Первая отгрузка возможна не раньше недели '+shipW+(acceptedEarly?'. Клиенту нельзя обещать неделю ':'. Срок договора – неделя ')+target,'ship');
+ if(has('ship')&&shipPlan!==target)bad('В плане отгрузка на неделе '+shipPlan+'. Срок договора – неделя '+DATA.ship+(clientRequested?', клиент просит неделю '+(DATA.ship-1):''),'ship');
+ if(clientRequested&&shipPlan===DATA.ship&&shipW&&shipW<=DATA.ship)warn(shipW<=DATA.ship-1?'Сохраняем неделю 16. По графику возможна неделя 15: решите, какие подтверждения нужны, чтобы ее обещать.':'Сохраняем неделю 16: по расчету готовности перенести отгрузку на неделю 15 пока нельзя. Согласуйте ответ клиенту.','ship');
+ if(has('pack')&&E.pack>=target)bad('Упаковка будет готова в конце недели '+E.pack+'. К отгрузке на неделе '+target+' она не готова','pack');
+ if(has('patent')&&E.patent>=target)bad('Заключение юриста будет в конце недели '+E.patent+'. К отгрузке на неделе '+target+' оно не готово','patent');
+ // деньги
+ var pay=[],total=0;Object.keys(plan).forEach(function(k){if(!has(k))return;var w=W[k],c=plan[k].c;if(k==='advance')return;var base=k==='air'?0.7:w.cost;
+  var fixed=['machine','oldmach','electric','montage','climate','it','hire_w','hire_r','hire_s','train_s','patent','lawsuit','rent','feed','pack','air'];
+  var use=base;if(k==='salary'){use=(c===0.5||c===0.8)?c:0.8;}else if(k==='corp'){use=(c!==null&&c>=0&&c<=0.7)?c:0.7;}else if(k==='furn'){use=0.3;}
+  if(fixed.indexOf(k)>=0&&c!==null&&Math.abs(c-base)>0.001)INFO.costDiff.push('«'+(w?w.name:'Авиадоставка')+'»: в таблице '+String(c).replace('.',',')+', по карточке '+String(base).replace('.',','));
+  if(use>0)pay.push({w:plan[k].s,c:use,k:k});total+=use;});
+ if(has('it')&&has('climate')&&plan.it.s<plan.climate.s+2){pay.push({w:plan.it.s,c:0.3,k:'it'});total+=0.3;}
+ var cAmt=cr.week?Math.min(cr.amount||0,99):0;if(cr.week&&cr.amount>CMAX)bad('Кредит '+fmt(cr.amount)+' млн ₽: банк дает не больше '+fmt(CMAX),'credit');
+ var EXW=null,EXA=0;if(has('advance')){var ac=plan.advance.c;if(plan.advance.s<=4){EXW=4;EXA=(ac&&ac>0)?Math.min(ac,1):1;if(ac>1)bad('Доп. аванс '+fmt(ac)+' млн ₽: клиент добавляет не больше 1,0','advance');}else warn('Клиент добавит 1,0 к авансу на неделе 4, только если получит график до недели 3. В плане – неделя '+plan.advance.s+', эти деньги не учтены','advance');}
+ if(!cr.week&&total>DATA.adv)bad('Расходы '+fmt(total)+' млн ₽ больше аванса 9,0, а заявка на кредит не подана','credit');
+ var avail=DATA.adv+(cr.week?Math.min(cr.amount,CMAX):0)+(EXW?EXA:0);
+ if(total>avail+1e-9)bad('Расходы '+fmt(total)+' млн ₽ больше доступных '+fmt(avail)+' (аванс 9,0'+(cr.week?' + кредит '+fmt(Math.min(cr.amount,CMAX)):'')+(EXW?' + доп. аванс '+fmt(EXA):'')+')','credit');
+ var maxW=Math.max(18,shipW||0),cash=[],gap=null;for(var wk=1;wk<=maxW;wk++){var sp=pay.filter(function(p){return p.w<=wk;}).reduce(function(a,p){return a+p.c;},0);
+  var av=DATA.adv+(cr.week&&wk>=cr.week+DATA.lag?Math.min(cr.amount,CMAX):0)+(EXW&&wk>=EXW?EXA:0);cash.push({w:wk,sp:sp,av:av});if(sp>av+1e-9&&!gap)gap={w:wk,sp:sp,av:av};}
+ if(gap&&total<=avail+1e-9)bad('Кассовый разрыв на неделе '+gap.w+': к этой неделе нужно заплатить '+fmt(gap.sp)+' млн ₽, а на счете '+fmt(gap.av)+(cr.week?' (кредит придет только на неделе '+(cr.week+DATA.lag)+')':''),'credit');
+ return {I:I,E:E,plan:plan,credit:cr,total:total,avail:avail,cash:cash,shipW:shipW,shipPlan:shipPlan,gap:gap,target:target,clientRequested:clientRequested};}
+function esc(x){return String(x).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+function fmt(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',');}
+var CRIT=['machine','montage','trial','accept','ship','air'];
+function render(R){var bads=R.I.filter(function(x){return x.c==='bad';}),badIds={};bads.forEach(function(x){if(x.id)badIds[x.id]=1;});
+ var maxW=Math.max(18,R.shipW||0);
+ document.getElementById('ship-legend').textContent='красная линия – неделя '+R.target+(R.clientRequested&&R.shipPlan===15?' (предложение клиенту)':' (срок договора)');
+ var h='<table class="g"><tr><th style="text-align:left;padding-left:8px">Работа</th>';for(var w=1;w<=maxW;w++)h+='<th>'+w+'</th>';h+='</tr>';
+ var order=DATA.works.map(function(w){return w.id;});if(R.plan.air)order.splice(1,0,'air');if(R.plan.advance)order.unshift('advance');
+ if(R.credit.week){h+='<tr><td class="n"><b>Кредит</b> · заявка нед. '+R.credit.week+', деньги с нед. '+(R.credit.week+DATA.lag)+'</td>';for(var w=1;w<=maxW;w++)h+='<td class="w'+(w===R.target?' w16':'')+'">'+(w===R.credit.week?'<span class="bar opt"></span>':w===R.credit.week+DATA.lag?'₽':'')+'</td>';h+='</tr>';}
+ order.forEach(function(k){var p=R.plan[k];if(!p||p.s===null)return;var nm=k==='air'?'Авиадоставка станка':k==='advance'?'Доп. аванс клиента: деньги на нед. 4':W[k].name,e=R.E[k],cls=badIds[k]?'bad':CRIT.indexOf(k)>=0?'crit':W[k]&&!W[k].req?'opt':'';
+  h+='<tr><td class="n" title="'+nm+'">'+nm+(p.who?' · <span style="color:#5D6B7E">'+esc(p.who)+'</span>':'')+'</td>';
+  for(var w=1;w<=maxW;w++)h+='<td class="w'+(w===R.target?' w16':'')+'">'+(w>=p.s&&w<=e?'<span class="bar '+cls+'"></span>':'')+'</td>';h+='</tr>';});
+ h+='</table>';document.getElementById('gantt').innerHTML=h;
+ var mx=Math.max.apply(null,R.cash.map(function(c){return Math.max(c.sp,c.av);}))||1,ch='';
+ R.cash.forEach(function(c){ch+='<div class="cw" title="Неделя '+c.w+': потрачено '+fmt(c.sp)+', доступно '+fmt(c.av)+'"><div class="av" style="bottom:'+(c.av/mx*120+18)+'px"></div><div class="sp'+(c.sp>c.av+1e-9?' bad':'')+'" style="height:'+(c.sp/mx*120)+'px"></div><div>'+c.w+'</div></div>';});
+ document.getElementById('cash').innerHTML=ch;
+ var L=R.I.slice();INFO.costDiff.forEach(function(t){L.push({c:'warn',t:'Другая стоимость: '+t});});if(INFO.unk.length)L.push({c:'warn',t:'Не распознаны строки: '+INFO.unk.join('; ')+' – проверьте вручную'});
+ document.getElementById('issues').innerHTML=L.length?L.map(function(x){return '<div class="is '+x.c+'"><b>'+(x.c==='bad'?'✕':'!')+'</b><span>'+esc(x.t)+'</span></div>';}).join(''):'<div class="is ok"><b>✓</b><span>Замечаний нет</span></div>';
+ var vd=document.getElementById('vd');vd.className='verdict on '+(bads.length?'bad':'ok');vd.textContent=bads.length?'План не сработает: проблем '+bads.length:'План выполним: первая отгрузка на неделе '+R.shipPlan+' (готовы с недели '+R.shipW+'), резерв '+fmt(R.avail-R.total)+' млн ₽';
+ function kp(id,lbl,val,ok){var e=document.getElementById(id);e.innerHTML=lbl+'<b>'+val+'</b>';e.className=ok===null?'':ok?'ok':'bad';}
+ kp('kS','Готовы к отгрузке',R.shipW?'с недели '+R.shipW:'–',R.shipW?R.shipW<=R.target:null);kp('kC','Расходы',fmt(R.total)+' из '+fmt(R.avail),R.total<=R.avail+1e-9);
+ kp('kR','Резерв',fmt(R.avail-R.total)+' млн ₽',R.avail-R.total>=-1e-9);kp('kI','Проблем',String(bads.length),!bads.length);}
+var LAST=null,GROUP='Группа 1';
+function chatText(R){var bads=R.I.filter(function(x){return x.c==='bad';}),warns=R.I.filter(function(x){return x.c!=='bad';});
+ var t='Проверка плана запуска · '+GROUP+(R.clientRequested?' · после запроса клиента':document.getElementById('vb2').checked?' · после новости банка':document.getElementById('vb').checked?' · после новости поставщика':' · план до новостей')+'\n';
+ t+='Готовы к первой отгрузке: '+(R.shipW?'с недели '+R.shipW+(R.shipW>R.target?' – позже выбранного срока (неделя '+R.target+')':R.shipW<R.target?' – запас '+(R.target-R.shipW)+' нед.':' – без запаса'):'не определено')+'\n';
+ t+='Расходы: '+fmt(R.total)+' млн ₽ из '+fmt(R.avail)+' доступных, резерв '+fmt(R.avail-R.total)+'\n';
+ t+=R.credit.week?'Кредит: '+fmt(R.credit.amount)+' млн ₽, заявка на неделе '+R.credit.week+', деньги с недели '+(R.credit.week+DATA.lag)+'\n':'Кредит не запрошен\n';if(R.plan.advance&&R.plan.advance.s!==null)t+='Доп. аванс клиента: '+(R.plan.advance.s<=4?'1,0 млн ₽ на неделе 4':'не учтен – график клиенту позже недели 3')+'\n';
+ t+=bads.length?'Итог: план не сработает, проблем '+bads.length+'\n':'Итог: план выполним\n';
+ bads.forEach(function(x,i){t+=(i+1)+'. '+x.t+'\n';});if(warns.length){t+='Стоит учесть:\n';warns.forEach(function(x){t+='– '+x.t+'\n';});}
+ if(INFO.unk.length)t+='Ведущему проверить вручную: '+INFO.unk.join('; ')+'\n';return t.trim();}
+function run(pl){LAST=pl;var R=check(pl);render(R);var cb=document.getElementById('chatbox');cb.hidden=Boolean(pl.quick);document.getElementById('chat').value=pl.quick?'':chatText(R);
+ if(pl.quick){var v=document.getElementById('vd');v.textContent='Рабочий вариант · '+v.textContent;return;}
+ document.getElementById('st').textContent=GROUP==='Эталон'?'':'Распознано работ: '+INFO.rows+(INFO.unk.length?' · не распознано строк: '+INFO.unk.length:'');}
+function reset(){LAST=null;document.getElementById('q-live').textContent='';['gantt','cash','issues'].forEach(function(i){document.getElementById(i).innerHTML='';});document.getElementById('vd').className='verdict';document.getElementById('chatbox').hidden=true;document.getElementById('chat').value='';
+ ['kS','kC','kR','kI'].forEach(function(i){var e=document.getElementById(i);e.className='';e.innerHTML=e.innerHTML.replace(/<b>.*<\/b>/,'<b>–</b>');});}
+document.getElementById('imp').onclick=function(){var t=document.getElementById('paste').value;reset();GROUP=document.getElementById('grp').value;if(!t.trim()){document.getElementById('st').textContent='Сначала вставьте таблицу.';return;}run(parse(t.indexOf('\t')>=0?splitTsv(t):csvRows(t)));};
+function rerunImportedPlan(){if(LAST&&!LAST.quick)run(LAST);}
+document.getElementById('vb').onchange=rerunImportedPlan;
+document.getElementById('vb2').onchange=rerunImportedPlan;
+document.getElementById('vb3').onchange=rerunImportedPlan;
+function ideal(stage){var src=stage>=2?DATA.ideal2:stage===1?DATA.ideal1:DATA.ideal;var plan={};Object.keys(src).forEach(function(k){var v=src[k];plan[k]={s:v.s,e:v.e,c:v.c,who:''};});if(stage===3)plan.ship={s:DATA.ship-1,e:DATA.ship-1,c:0,who:''};return {plan:plan,credit:{week:DATA.credit.week,amount:stage>=2?5:DATA.credit.amount}};}
+function ex(stage){reset();GROUP='Эталон';document.getElementById('vb').checked=stage>=1;document.getElementById('vb2').checked=stage>=2;
+ document.getElementById('vb3').checked=stage>=3;INFO={unk:[],rows:0,costDiff:[]};run(ideal(stage));}
+
+function quickPlan(stage, choices){
+ var result=ideal(stage),plan=result.plan;
+ result.quick=true;
+ result.credit.week=choices.credit;
+ if(!choices.credit)result.credit.amount=0;
+
+ function row(week,span,cost){return {s:week,e:week+span-1,c:cost,who:''};}
+ function moveAfter(id,previous){
+  var work=plan[id];
+  var duration=work.e-work.s+1;
+  work.s=Math.max(work.s,plan[previous].e+1);
+  work.e=work.s+duration-1;
+ }
+ if(stage>=3)plan.ship=row(choices.ship,1,0);
+ var useAir=stage>0&&choices.air;
+ plan.machine=row(choices.order,stage>0&&!useAir?10:W.machine.dur,W.machine.cost);
+ delete plan.air;
+ if(useAir)plan.air=row(choices.order,1,DATA.ideal1.air.c);
+ delete plan.advance;
+ if(choices.advance)plan.advance=row(DATA.ideal2.advance.s,1,DATA.ideal2.advance.c);
+ if(!choices.lawsuit)delete plan.lawsuit;
+ if(choices.corp)plan.corp=row(1,W.corp.dur,W.corp.cost);
+ if(choices.furn)plan.furn=row(1,W.furn.dur,W.furn.cost);
+
+ // Переносим только связанные со станком работы. Цель по отгрузке остается прежней.
+ moveAfter('montage','machine');
+ moveAfter('trial','montage');
+ moveAfter('accept','trial');
+ return result;
+}
+(function initializeQuickCheck(){
+ var fields={};
+ ['stage','order','credit','ship','air','advance','lawsuit','corp','furn','run','live'].forEach(function(key){
+  fields[key]=document.getElementById('q-'+key);
+ });
+ var weeks='';
+ for(var week=1;week<=DATA.ship;week++)weeks+='<option value="'+week+'">'+week+'</option>';
+ fields.order.innerHTML=weeks;
+ fields.credit.innerHTML='<option value="">Без кредита</option>'+weeks;
+
+ function showQuickCheck(){
+  var stage=Number(fields.stage.value);
+  var choices={
+   order:Number(fields.order.value),
+   credit:fields.credit.value?Number(fields.credit.value):null,
+   ship:Number(fields.ship.value),
+   air:fields.air.checked,
+   advance:fields.advance.checked,
+   lawsuit:fields.lawsuit.checked,
+   corp:fields.corp.checked,
+   furn:fields.furn.checked
+  };
+  reset();
+  document.getElementById('vb').checked=stage>=1;
+  document.getElementById('vb2').checked=stage>=2;
+ document.getElementById('vb3').checked=stage>=3;
+  document.getElementById('st').textContent='';
+  INFO={unk:[],rows:0,costDiff:[]};
+  run(quickPlan(stage,choices));
+  fields.live.textContent='Расчет обновлен. На экране один рабочий вариант с вашими изменениями.';
+ }
+ function setDefaults(){
+  var stage=Number(fields.stage.value),base=ideal(stage);
+  fields.order.value=String(base.plan.machine.s);
+  fields.credit.value=String(base.credit.week);
+  fields.ship.value=String(base.plan.ship.s);
+  fields.ship.disabled=stage<3;
+  fields.air.checked=Boolean(base.plan.air);
+  fields.air.disabled=stage===0;
+  fields.advance.checked=Boolean(base.plan.advance);
+  fields.lawsuit.checked=Boolean(base.plan.lawsuit);
+  fields.corp.checked=false;
+  fields.furn.checked=false;
+ }
+ setDefaults();
+ fields.stage.onchange=function(){setDefaults();if(LAST&&LAST.quick)showQuickCheck();};
+ ['order','credit','ship','air','advance','lawsuit','corp','furn'].forEach(function(key){
+  fields[key].onchange=function(){if(LAST&&LAST.quick)showQuickCheck();};
+ });
+ fields.run.onclick=showQuickCheck;
+})();
+document.getElementById('ex1').onclick=function(){ex(0);};document.getElementById('ex2').onclick=function(){ex(1);};document.getElementById('ex3').onclick=function(){ex(2);};
+document.getElementById('ex4').onclick=function(){ex(3);};
+document.getElementById('clr').onclick=function(){reset();document.getElementById('paste').value='';document.getElementById('st').textContent='';};
+document.getElementById('cp').onclick=function(){var a=document.getElementById('chat');if(LAST)a.value=chatText(check(LAST));a.select();try{navigator.clipboard.writeText(a.value);}catch(e){document.execCommand('copy');}this.textContent='Скопировано';var b=this;setTimeout(function(){b.textContent='Скопировать для чата';},1500);};
+</script></body></html>
